@@ -1,12 +1,13 @@
 ---
 format: ego-site-index
-updated: 2026-11-06
+updated: 2026-12-07
 ---
 
 # 站点索引
 
 | 站点 | 域名 | 别名 | 最近验证 | 参考文档 |
 | --- | --- | --- | --- | --- |
+| [hotrepo](hotrepo/index.md) | hotrepo.ai | HotRepo | 2026-12-07 | [站点索引](hotrepo/index.md) |
 | [unsplash](unsplash/index.md) | unsplash.com | Unsplash | 2026-11-15 | [站点索引](unsplash/index.md) |
 | [xiaoyuzhou](xiaoyuzhou/index.md) | www.xiaoyuzhoufm.com | 小宇宙 | 2026-11-25 | [站点索引](xiaoyuzhou/index.md) |
 | [xueqiu](xueqiu/index.md) | www.xueqiu.com | 雪球 | 2026-11-24 | [站点索引](xueqiu/index.md) |

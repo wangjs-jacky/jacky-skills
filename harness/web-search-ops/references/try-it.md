@@ -16,6 +16,10 @@
 | 抖音站内搜索 | 用 web-search 通过 Ego 搜抖音的“AI 视频工具”，给我 3 条视频标题、作者和链接。 | Ego 当前渲染视频卡片 |
 | B站站内搜索 | 用 web-search 通过 Ego 搜 B站的“AI Agent 教程”，给我 3 条视频标题和链接。 | Ego 当前渲染视频卡片 |
 | GitHub 一手资料 | 用 web-search 查 Panniantong/Agent-Reach 的默认分支和 README，概括当前声明的渠道并给仓库链接。 | 原生 gh / GitHub 官方 API |
+| GitHub 趋势与历史热榜 | 用 web-search 看下昨天（2026-12-06）或这周 TypeScript 的 GitHub 热门项目，返回排名、Star 增量、定位和链接。 | 默认隐式走 `ego-ops:hotrepo/read-trending` |
+| 开源工具调研与同类对比 | 用 web-search 帮我调研下最近有哪些好用的多 Agent 并行编程开源工具，把几个同类项目做个对比，讲清各自作用、优缺点和适用场景。 | 默认隐式组合 `hotrepo/search-and-read-repo` + `read-topic`（自动抽同类与点评）+ 原生 `gh` |
+| 找某项目的同类替代品 | 用 web-search 查一下有没有类似 stablyai/orca 的开源项目，对比它们的核心差异和社区评价。 | 默认隐式走 `ego-ops:hotrepo/search-and-read-repo`（提取点评、相关推荐与同方向项目） |
+| 找现成 Agent Skills | 用 web-search 帮我找几个能帮 AI 做 PPT 或做代码审查的现成技能，列出适用场景、脚本安全须知、安装方式和 GitHub 链接。 | 默认隐式走 `ego-ops:hotrepo/search-agent-skills` |
 | 已知网页阅读 | 用 web-search 读取 https://example.com/ ，告诉我页面标题和正文要点。 | Jina Reader，失败时官方 Exa 读取 |
 
 ## 怎样判断测试通过
