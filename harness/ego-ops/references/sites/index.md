@@ -51,3 +51,4 @@ updated: 2026-12-07
 | [cloudflare](cloudflare/index.md) | dash.cloudflare.com | 无 | 2026-10-25 | [站点索引](cloudflare/index.md) |
 | [taobao](taobao/index.md) | taobao.com | 无 | 2026-09-01 | [站点索引](taobao/index.md) |
 | [douyin](douyin/index.md) | www.douyin.com | 抖音 | 2026-11-25 | [站点索引](douyin/index.md) |
+| [modeldial](modeldial/index.md) | modeldial.com、reference.modeldial.com | ModelDial | 2026-12-07 | [站点索引](modeldial/index.md) |

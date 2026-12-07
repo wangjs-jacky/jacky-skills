@@ -10,6 +10,9 @@
 | 抖音无关键词发现 | 用 web-search-ops 看抖音当前热榜和搜索发现，给我 3 个适合继续研究的议题。 | Ego read-hot-ranking 与 read-search-discovery |
 | 小红书新近讨论 | 用 web-search-ops 找小红书最近发布的 AI 工作流笔记，读取 1 条正文和已加载评论。 | Ego 搜索、实际筛选、详情与评论 |
 | 通用搜索与官方资料 | 用 web-search 搜索 MCP 和 Function Calling 的区别，给我 3 条官方来源及简短解释。 | 账号池 Tavily；未配置或失败才有限回退 |
+| ModelDial 模型实测 | 用 web-search 查询“Claude Fable 5.2 模型怎么样”，保留精确配置、思考档位、综合/分项得分、发布时间和来源，并说明不能从候选 ID 推断真实路由。 | ModelDial `/data/overview.json`；失败才回退 Tavily → Exa |
+| ModelDial 套餐费用 | 用 web-search 查询“Kimi 和 Claude Code 的费用”，列出公开月费、满额 API 等值、Token 和主力模型，标明这是 ModelDial 参考等值而不是账单。 | ModelDial `/subscriptions` HTML；解析失败才回退 Tavily → Exa |
+| ModelDial 购买建议 | 用 web-search 查询“我应该买什么套餐”，先列 ModelDial 当前公开套餐与口径，再根据预算和用途追问缺失条件，不把榜首直接当个人建议。 | ModelDial `/subscriptions` HTML；不使用旧缓存 |
 | 小宇宙节目发现 | 用 web-search 搜索小宇宙里讨论 AI 创业的节目或单集，给我 3 个标题、简短介绍和链接。 | 通用搜索限定小宇宙域名；说明公开索引范围 |
 | Product Hunt 新品 | 用 web-search 读取 Product Hunt 官方 Feed 的前 5 条产品，列出名称、简介、日期和链接。 | 直接官方 Atom Feed |
 | 小红书站内搜索 | 用 web-search 通过 Ego 搜小红书的“AI 工作流”，给我 3 条笔记标题、作者和链接。 | Ego 当前渲染笔记卡片 |

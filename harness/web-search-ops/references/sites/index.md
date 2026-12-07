@@ -11,6 +11,7 @@ summary: 先选站点与目标，再只展开对应原生操作或 Ego 操作。
 | site / 稳定 ID | 名称 | 何时读取 |
 |---|---|---|
 | [web](web/index.md) | 全网资料 | 未限定站点的搜索、普通网页读取 |
+| [modeldial](modeldial/index.md) | ModelDial | AI 模型实测、订阅额度和套餐费用；公开只读接口优先 |
 | [bilibili](bilibili/index.md) | B站 | 热搜、热门、榜单、精选、视频/UP主/讨论 |
 | [douyin](douyin/index.md) | 抖音 | 热榜、搜索发现、精选、AI 搜索、作者/话题 |
 | [xiaohongshu](xiaohongshu/index.md) | 小红书 | 笔记搜索/筛选、作者、正文、评论、收藏线索 |

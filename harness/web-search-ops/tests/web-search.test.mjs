@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { commandEnvironment, feed, gh, loadConfig, normalizeSourceUrl, parseExaResponse, parseProductHuntFeed, read, search } from '../scripts/web-search.mjs';
+import { classifyModelDialQuery, commandEnvironment, feed, gh, loadConfig, normalizeSourceUrl, parseExaResponse, parseModelDialOverview, parseModelDialSubscriptions, parseProductHuntFeed, read, search } from '../scripts/web-search.mjs';
 
 const source = 'https://example.com/source';
 const exa = (text = `Title: Official source\nURL: ${source}\nText:\nA useful excerpt`) => JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text }] } });
@@ -54,6 +54,40 @@ test('missing secure credential skips Tavily without an unauthorized request', a
   const out = await search('query', { getCredential: async () => null, transport: async url => { calls.push(url); return reply(exa()); } });
   assert.equal(out.ok, true); assert.equal(out.meta.attempts[0].error.code, 'NOT_CONFIGURED');
   assert.deepEqual(calls, ['https://mcp.exa.ai/mcp']);
+});
+
+test('ModelDial intent routing and five-axis overview matching keep the exact configuration', () => {
+  assert.equal(classifyModelDialQuery('Claude 和 Kimi 的费用'), 'subscriptions');
+  assert.equal(classifyModelDialQuery('Claude Fable 5.2 模型怎么样'), 'models');
+  assert.equal(classifyModelDialQuery('普通天气查询'), null);
+  const body = JSON.stringify({
+    hiddenModelIds: [], displayNames: { 'anthropic/claude-fable-5.2': 'Claude Fable 5.2', 'gpt-6.2-sol': 'GPT-6.2 Sol' },
+    qualityScores: { policy_id: 'five-axis-test' }, snapshot: { published_at: '2026-12-07T00:00:00Z', entries: [
+      { model_id: 'gpt-6.2-sol', candidate_id: 'codex-local:gpt-6.2-sol:max', reasoning_effort: 'max', overall_score: 69.47, backend_score: 65.7, score_policy: 'five-axis' },
+      { model_id: 'anthropic/claude-fable-5.2', candidate_id: 'openrouter-opus55:anthropic/claude-fable-5.2:max', reasoning_effort: 'max', overall_score: 72.63, backend_score: 56.4, score_policy: 'five-axis' },
+    ] }
+  });
+  const rows = parseModelDialOverview(body, 'Claude Fable 5.2 模型怎么样', 5);
+  assert.equal(rows.length, 1); assert.match(rows[0].title, /Claude Fable 5\.2/); assert.match(rows[0].text, /72\.63/); assert.equal(rows[0].source, 'modeldial-api');
+});
+
+test('ModelDial subscription HTML parser preserves public plan values and ignores unrelated markup', () => {
+  const html = `<article id="plan-Kimi_Plus" aria-label="Kimi · Plus"><div class="identity"><span class="price">$14.75<!-- --> / 月</span></div><span class="amount">≈ $74.5<small>/ 月</small></span><span class="secondary">Token ≈ 2.19 亿 · 月费的 5.1 倍</span><div class="meta">K3.1 Pro · 综合分 58.5</div></article><article id="plan-Claude_Pro" aria-label="Claude · Pro"><span class="price">$20 / 月</span><span class="amount">≈ $1,178 / 月</span><span class="secondary">Token ≈ 29 亿</span><div class="meta">Opus 5.5 · 综合分 70.0</div></article>`;
+  const rows = parseModelDialSubscriptions(html, 'Kimi 和 Claude 的费用', 5);
+  assert.equal(rows.length, 2); assert.match(rows[0].text, /Kimi · Plus/); assert.match(rows[0].text, /\$14\.75/); assert.match(rows[1].text, /Opus 5\.5/);
+});
+
+test('ModelDial-first search falls back to Tavily/Exa when its public source is unavailable', async () => {
+  const calls = [];
+  const out = await search('Kimi 和 Claude 的费用', { getCredential: async () => 'synthetic-key', transport: async (url) => {
+    calls.push(url);
+    if (url.includes('modeldial.com')) return reply('unavailable', 503);
+    if (url.includes('tavily')) return reply(JSON.stringify({ results: [{ title: 'Fallback', url: source, content: 'Fallback excerpt' }] }));
+    return reply(exa());
+  } });
+  assert.equal(out.ok, true); assert.equal(out.backend, 'tavily'); assert.equal(out.items[0].title, 'Fallback');
+  assert.deepEqual(calls, ['https://modeldial.com/subscriptions?period=month&view=insights&currency=USD&ranking=axis%3Doverall', 'https://api.tavily.com/search']);
+  assert.equal(out.meta.attempts[0].backend, 'modeldial'); assert.equal(out.meta.attempts[0].error.code, 'HTTP_503');
 });
 
 test('HTTP deadline is bounded even for a transport ignoring AbortSignal; errors redact secrets', async () => {

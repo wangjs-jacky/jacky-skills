@@ -10,7 +10,15 @@ import { fileURLToPath } from 'node:url';
 
 const CONFIG_PATH = join(dirname(fileURLToPath(import.meta.url)), '..', 'config.local.json');
 const MAX_OUTPUT = 2 * 1024 * 1024;
-const ENDPOINTS = { tavily: 'https://api.tavily.com/search', exa: 'https://mcp.exa.ai/mcp', producthunt: 'https://www.producthunt.com/feed' };
+const ENDPOINTS = {
+  tavily: 'https://api.tavily.com/search',
+  exa: 'https://mcp.exa.ai/mcp',
+  producthunt: 'https://www.producthunt.com/feed',
+  modeldialOverview: 'https://modeldial.com/data/overview.json',
+  modeldialSubscriptions: 'https://modeldial.com/subscriptions?period=month&view=insights&currency=USD&ranking=axis%3Doverall',
+  modeldialProfiles: 'https://modeldial.com/api/v1/radar/agent-profile.json',
+  modeldialChanges: 'https://modeldial.com/api/v1/radar/changes.json',
+};
 let environmentProxyEnabled = false;
 // Python is only the existing account-pool Keychain backend; its stdout stays in process memory.
 const POOL_BRIDGE = `import importlib.util, json, sys
@@ -69,6 +77,7 @@ function options(input = {}) {
   const out = { config: {}, env: process.env, limit: 5, timeoutMs: 20000, transport: globalThis.fetch, ...input };
   if (!Number.isInteger(out.limit) || out.limit < 1 || out.limit > 20) throw new Failure('BAD_INPUT', 'limit must be an integer from 1 to 20');
   if (!Number.isFinite(out.timeoutMs) || out.timeoutMs <= 0 || out.timeoutMs > 60000) throw new Failure('BAD_INPUT', 'timeout must be positive and at most 60 seconds');
+  if (out.maxOutput !== undefined && (!Number.isInteger(out.maxOutput) || out.maxOutput < 1 || out.maxOutput > 8 * 1024 * 1024)) throw new Failure('BAD_INPUT', 'maxOutput must be an integer from 1 byte to 8 MiB');
   return out;
 }
 
@@ -139,7 +148,8 @@ async function request(url, init, opts) {
   const operation = async () => {
     const response = await opts.transport(url, { ...init, signal: controller.signal, redirect: 'error' });
     if (!response.ok) throw new Failure(`HTTP_${response.status}`, `Service returned HTTP ${response.status}`);
-    if (Number(response.headers?.get('content-length')) > MAX_OUTPUT) throw new Failure('OUTPUT_LIMIT', 'Response is too large');
+    const outputLimit = Number.isFinite(opts.maxOutput) ? opts.maxOutput : MAX_OUTPUT;
+    if (Number(response.headers?.get('content-length')) > outputLimit) throw new Failure('OUTPUT_LIMIT', 'Response is too large');
     const reader = response.body?.getReader();
     if (!reader) return '';
     const chunks = []; let length = 0;
@@ -147,7 +157,7 @@ async function request(url, init, opts) {
       const part = await reader.read();
       if (part.done) break;
       length += part.value.length;
-      if (length > MAX_OUTPUT) { await reader.cancel(); throw new Failure('OUTPUT_LIMIT', 'Response is too large'); }
+      if (length > outputLimit) { await reader.cancel(); throw new Failure('OUTPUT_LIMIT', 'Response is too large'); }
       chunks.push(Buffer.from(part.value));
     }
     return Buffer.concat(chunks).toString('utf8');
@@ -197,6 +207,122 @@ export function parseExaResponse(body, limit = 5) {
   return normalizedItems(rows, 'exa', limit);
 }
 
+const MODELDIAL_TERMS = /(?:model|模型|榜单|评测|表现|能力|分数|评分|配置|reasoning|effort|gpt|claude|kimi|gemini|qwen|deepseek|glm|grok|minimax|mimo|codex|opus|sonnet|fable|astra|terra|sol)/i;
+const MODELDIAL_SUBSCRIPTION_TERMS = /(?:套餐|订阅|额度|费用|价格|多少钱|月费|性价比|买|subscription|pricing|price|cost|plan|quota|claude\s*code|codex)/i;
+const MODELDIAL_CHANGE_TERMS = /(?:变化|趋势|历史|掉分|退步|回退|降级|regression|degradation|change|trend|history)/i;
+const MODELDIAL_PROFILE_TERMS = /(?:主代理|执行代理|工作代理|worker|agent\s*profile|代理配置|搭配|orchestration)/i;
+
+export function classifyModelDialQuery(query) {
+  const value = typeof query === 'string' ? query.trim() : '';
+  if (!value) return null;
+  if (MODELDIAL_SUBSCRIPTION_TERMS.test(value)) return 'subscriptions';
+  if (MODELDIAL_CHANGE_TERMS.test(value)) return 'changes';
+  if (MODELDIAL_PROFILE_TERMS.test(value)) return 'profiles';
+  if (MODELDIAL_TERMS.test(value)) return 'models';
+  return null;
+}
+
+function queryTerms(query) {
+  const stop = new Set(['model', 'models', '模型', '比较', '一下', '怎么样', '如何', '现在', '当前', '哪个', '推荐', '有没有', 'please', 'show', 'the', 'and', 'with', 'for']);
+  return [...new Set(String(query).toLowerCase().replace(/[^\p{L}\p{N}.+#-]+/gu, ' ').split(/\s+/).filter(term => term && term.length > 1 && !stop.has(term)))];
+}
+
+function htmlText(value = '') {
+  return String(value).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi, entity => {
+    const named = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" };
+    if (named[entity]) return named[entity];
+    const number = entity.toLowerCase().startsWith('&#x') ? parseInt(entity.slice(3, -1), 16) : Number(entity.slice(2, -1));
+    return number > 0 && number <= 0x10ffff ? String.fromCodePoint(number) : '';
+  }).replace(/\s+/g, ' ').trim();
+}
+
+function modeldialSourceText({ row, overview, extra = '' }) {
+  const score = Number.isFinite(row.overall_score) ? `综合分 ${row.overall_score.toFixed(2)}` : '综合分未发布';
+  const axes = [['backend_score', '后端'], ['frontend_score', '前端'], ['knowledge_score', '知识'], ['aesthetic_score', '审美'], ['maintainability_score', '可维护性']]
+    .filter(([key]) => Number.isFinite(row[key])).map(([key, label]) => `${label} ${Number(row[key]).toFixed(2)}`).join('，');
+  const policy = row.score_policy || overview.qualityScores?.policy_id || overview.qualityPolicy || '未标注';
+  const published = overview.snapshot?.published_at || overview.qualityPublication?.published_at || '未标注';
+  return `ModelDial 已发布实测证据：精确配置 model=${row.model_id || 'unknown'}，reasoning_effort=${row.reasoning_effort || 'unknown'}，candidate=${row.candidate_id || 'unknown'}；${score}${axes ? `（${axes}）` : ''}。评测发布于 ${published}，评分口径 ${policy}。overview.entries 未按发布排名排序，本条不能单独证明当前名次；候选 ID 也不能推导真实路由。${extra ? ` ${extra}` : ''} 来源：https://modeldial.com/leaderboard/coding 。数据按 CC BY 4.0 发布。`;
+}
+
+export function parseModelDialOverview(body, query, limit = 5) {
+  let payload;
+  try { payload = typeof body === 'string' ? JSON.parse(body) : body; } catch { throw new Failure('MALFORMED_JSON', 'ModelDial overview returned malformed JSON'); }
+  if (!payload || !Array.isArray(payload.snapshot?.entries)) throw new Failure('INVALID_PAYLOAD', 'ModelDial overview is missing snapshot.entries');
+  const terms = queryTerms(query);
+  if (!terms.length) throw new Failure('NO_MODEL_MATCH', 'Query does not identify a ModelDial configuration');
+  const hidden = new Set(Array.isArray(payload.hiddenModelIds) ? payload.hiddenModelIds.map(String) : []);
+  const displayNames = payload.displayNames && typeof payload.displayNames === 'object' ? payload.displayNames : {};
+  const scored = payload.snapshot.entries.map(row => {
+    if (!row || hidden.has(String(row.model_id)) || hidden.has(String(row.candidate_id))) return false;
+    const corpus = [row.model_id, row.candidate_id, row.reasoning_effort, displayNames[row.model_id]].filter(Boolean).join(' ').toLowerCase();
+    const score = terms.reduce((total, term) => total + (corpus.includes(term) ? 1 : 0), 0);
+    return score ? { row, score } : false;
+  }).filter(Boolean);
+  const maxScore = Math.max(...scored.map(item => item.score), 0);
+  const rows = scored.filter(item => item.score === maxScore).map(item => item.row).slice(0, limit);
+  if (!rows.length) throw new Failure('NO_MODEL_MATCH', 'ModelDial has no exact published configuration matching the query');
+  return rows.map(row => ({
+    title: `ModelDial：${displayNames[row.model_id] || row.model_id || '未知模型'}（${row.reasoning_effort || 'unknown'}）`,
+    url: 'https://modeldial.com/leaderboard/coding',
+    text: modeldialSourceText({ row, overview: payload }),
+    source: 'modeldial-api',
+  }));
+}
+
+export function parseModelDialSubscriptions(body, query, limit = 5) {
+  const terms = queryTerms(query);
+  const brandTerms = terms.filter(term => /^(?:claude|anthropic|kimi|moonshot|openai|codex|gpt|google|gemini|glm|grok|minimax|mimo|qwen|deepseek)$/.test(term));
+  const rows = [];
+  const articleRe = /<article\b([^>]*)>([\s\S]*?)<\/article>/gi;
+  let match;
+  while ((match = articleRe.exec(String(body)))) {
+    const attrs = match[1]; const article = match[0];
+    if (!/\bid=["']plan-[^"']+["']/i.test(attrs)) continue;
+    const label = htmlText(attrs.match(/\baria-label=["']([^"']+)["']/i)?.[1] || '');
+    if (!label || (brandTerms.length && !brandTerms.some(term => label.toLowerCase().includes(term)))) continue;
+    const pick = className => htmlText(article.match(new RegExp(`<(?:span|div)[^>]*class=["'][^"']*${className}[^"']*["'][^>]*>([\\s\\S]*?)<\\/(?:span|div)>`, 'i'))?.[1] || '');
+    const price = pick('price'); const amount = pick('amount'); const secondary = pick('secondary'); const meta = pick('meta');
+    rows.push({ title: `ModelDial：${label}`, url: ENDPOINTS.modeldialSubscriptions, text: `ModelDial 订阅实测：${label}，公开月费 ${price || '未标注'}；月度 API 等值 ${amount || '未标注'}；${secondary || 'Token 额度未标注'}；${meta || '主力模型与综合分未标注'}。这是满额使用的参考等值，不是账单或官方承诺，数据来自 ModelDial 订阅页（页面发布口径可能变化）。来源：${ENDPOINTS.modeldialSubscriptions} 。数据按 CC BY 4.0 发布。`, source: 'modeldial-web' });
+    if (rows.length >= limit) break;
+  }
+  if (!rows.length) throw new Failure('NO_SUBSCRIPTION_MATCH', 'ModelDial subscription page has no matching public plans');
+  return rows;
+}
+
+function parseModelDialJsonRows(body, kind, query, limit = 5) {
+  let payload;
+  try { payload = typeof body === 'string' ? JSON.parse(body) : body; } catch { throw new Failure('MALFORMED_JSON', 'ModelDial endpoint returned malformed JSON'); }
+  const terms = queryTerms(query);
+  const matches = value => !terms.length || terms.some(term => String(value || '').toLowerCase().includes(term));
+  if (kind === 'profiles') {
+    const profileTerms = terms.filter(term => /^(?:balanced|quality|value)$/.test(term) || (/[a-z0-9]/i.test(term) && !/^(?:worker|agent|profile|main|role)$/.test(term)));
+    const rows = (Array.isArray(payload.profiles) ? payload.profiles : []).filter(row => !profileTerms.length || profileTerms.some(term => `${row.id} ${row.mainAgent?.displayName} ${row.workerAgent?.displayName}`.toLowerCase().includes(term))).slice(0, limit);
+    if (!rows.length) throw new Failure('NO_PROFILE_MATCH', 'ModelDial has no matching agent profile');
+    return rows.map(row => ({ title: `ModelDial 代理配置：${row.id}`, url: ENDPOINTS.modeldialProfiles, text: `ModelDial ${row.id} 配置建议（旧三轴口径）：主代理 ${row.mainAgent?.displayName || 'unknown'}，worker ${row.workerAgent?.displayName || 'unknown'}；主代理得分 ${row.mainAgent?.overallScore ?? 'unknown'}，worker 得分 ${row.workerAgent?.overallScore ?? 'unknown'}。${row.selection?.workerAgent?.usedFallback ? 'worker 选择使用了 fallback。' : ''} 两个角色是独立评测，不代表成对实测；仅作参考，不自动修改本地配置。来源：${ENDPOINTS.modeldialProfiles} 。数据按 CC BY 4.0 发布。`, source: 'modeldial-api' }));
+  }
+  if (kind === 'changes') {
+    const rows = (Array.isArray(payload.changes) ? payload.changes : []).filter(row => matches(`${row.id} ${row.model} ${row.displayName} ${row.reasoningEffort}`)).slice(0, limit);
+    if (!rows.length) throw new Failure('NO_CHANGE_MATCH', 'ModelDial has no matching comparable change');
+    const comparable = payload.comparison?.comparable === true;
+    return rows.map(row => ({ title: `ModelDial 变化：${row.displayName || row.model || row.id}`, url: ENDPOINTS.modeldialChanges, text: `ModelDial 后端可比变化：${row.displayName || row.model || row.id}，状态 ${row.status || 'unknown'}；排名变化 ${row.delta?.rank ?? 'unknown'}，得分变化 ${row.delta?.score ?? 'unknown'}，耗时变化 ${row.delta?.elapsedMs ?? 'unknown'} ms，参考成本变化 ${row.delta?.estimatedReferenceCostUsd ?? 'unknown'}。comparison.comparable=${comparable}；${comparable ? '可按同协议解释这些变化。' : `不可把它称为模型回归或提升：${payload.comparison?.reason || '比较协议不完整'}。`} 当前接口仅表示后端变化，不是综合榜历史。来源：${ENDPOINTS.modeldialChanges} 。数据按 CC BY 4.0 发布。`, source: 'modeldial-api' }));
+  }
+  throw new Failure('INVALID_PAYLOAD', 'Unsupported ModelDial JSON operation');
+}
+
+export async function modeldial(query, input = {}) {
+  if (typeof query !== 'string' || !query.trim()) throw new Failure('BAD_INPUT', 'A nonempty ModelDial query is required');
+  const opts = options(input); const intent = classifyModelDialQuery(query); const started = performance.now();
+  if (!intent) return result('modeldial', started, [{ backend: 'modeldial', ok: false, elapsed_ms: 0, error: { code: 'NOT_APPLICABLE', message: 'Query is outside ModelDial intent' } }], null, { intent: null });
+  const out = await attempt('modeldial', async () => {
+    if (intent === 'subscriptions') return parseModelDialSubscriptions(await request(ENDPOINTS.modeldialSubscriptions, { headers: { Accept: 'text/html', 'User-Agent': 'web-search-ops/1.0 (+https://modeldial.com/agent)' } }, opts), query, opts.limit);
+    if (intent === 'profiles') return parseModelDialJsonRows(await request(ENDPOINTS.modeldialProfiles, { headers: { Accept: 'application/json' } }, opts), intent, query, opts.limit);
+    if (intent === 'changes') return parseModelDialJsonRows(await request(ENDPOINTS.modeldialChanges, { headers: { Accept: 'application/json' } }, opts), intent, query, opts.limit);
+    return parseModelDialOverview(await request(ENDPOINTS.modeldialOverview, { headers: { Accept: 'application/json' } }, { ...opts, maxOutput: 4 * 1024 * 1024 }), query, opts.limit);
+  });
+  return result('modeldial', started, [out.attempt], out.attempt.ok ? out : null, { intent, source: intent === 'subscriptions' ? ENDPOINTS.modeldialSubscriptions : intent === 'profiles' ? ENDPOINTS.modeldialProfiles : intent === 'changes' ? ENDPOINTS.modeldialChanges : ENDPOINTS.modeldialOverview });
+}
+
 function result(action, started, attempts, success = null, extra = {}) {
   return { ok: Boolean(success), action, backend: success?.backend ?? null, items: success?.items ?? [],
     meta: { elapsed_ms: Math.round(performance.now() - started), attempts, ...extra },
@@ -212,6 +338,12 @@ async function attempt(backend, action, secrets = []) {
 export async function search(query, input = {}) {
   if (typeof query !== 'string' || !query.trim()) throw new Failure('BAD_INPUT', 'A nonempty search query is required');
   const opts = options(input); const started = performance.now(); const attempts = []; const secrets = [];
+  const modeldialIntent = classifyModelDialQuery(query);
+  if (modeldialIntent) {
+    const modeldialOut = await modeldial(query, opts);
+    attempts.push(...(modeldialOut.meta?.attempts || []));
+    if (modeldialOut.ok) return result('search', started, attempts, { backend: 'modeldial', items: modeldialOut.items }, { modeldial_intent: modeldialIntent });
+  }
   const tavily = await attempt('tavily', async () => {
     const secret = await lookupTavily(opts);
     if (!secret) throw new Failure('NOT_CONFIGURED', 'Tavily has no usable account-pool entry');
@@ -332,7 +464,8 @@ export async function doctor(input = {}) {
   try { configured = await lookupTavily(opts, 'probe') === true; } catch (error) { warning = { code: error.code, message: 'Secure credential metadata lookup unavailable' }; }
   return { ok: true, action: 'doctor', items: [{ capability: 'gh', available: Boolean(ghPath), path: ghPath },
     { capability: 'account-pool', available: Boolean(poolPath) }, { capability: 'tavily', configured },
-    { capability: 'exa/jina/producthunt-feed', available: typeof opts.transport === 'function', network_verified: false }],
+    { capability: 'exa/jina/producthunt-feed', available: typeof opts.transport === 'function', network_verified: false },
+    { capability: 'modeldial', available: typeof opts.transport === 'function', endpoints: Object.values(ENDPOINTS).filter(url => url.includes('modeldial.com')).length, network_verified: false }],
     meta: { elapsed_ms: Math.round(performance.now() - started), network_checked: false }, ...(warning ? { warnings: [warning] } : {}) };
 }
 
@@ -359,10 +492,11 @@ async function main(args) {
   }
   const parsed = parseOptions(rest); const opts = { config, ...parsed };
   if (action === 'doctor' && !parsed.positional.length) return doctor(opts);
+  if (action === 'modeldial') return modeldial(parsed.positional.join(' '), opts);
   if (action === 'search') return search(parsed.positional.join(' '), opts);
   if (action === 'read' && parsed.positional.length === 1) return read(parsed.positional[0], opts);
   if (action === 'feed' && parsed.positional.length === 1) return feed(parsed.positional[0], opts);
-  throw new Failure('BAD_INPUT', 'Usage: search QUERY | read URL | feed producthunt | gh -- ARGS | doctor');
+  throw new Failure('BAD_INPUT', 'Usage: search QUERY | modeldial QUERY | read URL | feed producthunt | gh -- ARGS | doctor');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
