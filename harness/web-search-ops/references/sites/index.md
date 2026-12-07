@@ -20,6 +20,7 @@ summary: 先选站点与目标，再只展开对应原生操作或 Ego 操作。
 | [wechat-public-articles](wechat-public-articles/index.md) | 微信公众号 | 公开文章、图片图文与原始来源核对 |
 | [producthunt](producthunt/index.md) | Product Hunt | 官方 Feed 产品发现与 Ego 产品详情 |
 | [github](github/index.md) | GitHub | 仓库、README、Issue、PR 等一手资料 |
+| [hotrepo](hotrepo/index.md) | HotRepo | 找开源工具、开源项目/GitHub 调研对比、趋势热榜与 Agent Skills（默认隐式启用，无需用户点名） |
 | [v2ex](v2ex/index.md) | V2EX | 官方公开热帖 API 与 RSS |
 | [awwwards](awwwards/index.md) | Awwwards | 近期每日获奖作品与官网入口 |
 | [pexels](pexels/index.md) | Pexels | 公开照片详情和免费入口 |

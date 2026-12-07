@@ -20,7 +20,7 @@ description: >-
 1. 明确站点时先读 [站点目录](references/sites/index.md)，只进入命中的站点索引。目录列出目标入口与有限边界；不要先打开搜索框。
 2. 站点索引引用 Ego OPS 时，按当前安装目录解析 `ego-ops`，读取其站点索引和选中 operation。**浏览器经验正文唯一归 Ego OPS**，本 OPS 只维护发现入口、目标选择和原生 API 方法。
 3. 同一站点可能有热搜词、热门作品、排行榜、主题推荐、作者、合集、讨论等不同入口。按用户目标选少量操作，不要求全部执行；不把推荐排序宣传成热度榜，不把评论抽样当全部舆论。
-4. 未指定站点时用 [全网搜索](references/sites/web/operations/search-web.md)。已知普通网页用 [网页读取](references/sites/web/operations/read-web.md)。GitHub 走原生 gh，Product Hunt 新品先官方 Feed，其他官方接口按站点索引执行。
+4. 未指定站点时用 [全网搜索](references/sites/web/operations/search-web.md)。已知普通网页用 [网页读取](references/sites/web/operations/read-web.md)。只要任务涉及**找开源工具、开源项目/GitHub 调研与同类对比、热门趋势热榜或寻找 Agent Skills**（无论用户是否点名 HotRepo 或 GitHub），默认优先把 [HotRepo](references/sites/hotrepo/index.md) 作为开源信息源之一，按需与全网搜索和原生 `gh` 组合，不要求用户显式指定站点或内部赛道分类；仓库 README、Issue、PR、Release 等一手资料继续走原生 `gh` 或 GitHub operation。Product Hunt 新品先官方 Feed，其他官方接口按站点索引执行。
 5. 没有现成记录时说明经验缺口，在当前授权内探索并写回；目录无匹配不等于平台没有能力。登录、验证码或控制权交接遵守 Ego，站点私有 HTTP 接口和其他浏览器控制器不作兜底。
 
 ## 查询实时能力目录
