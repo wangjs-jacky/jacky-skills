@@ -63,22 +63,25 @@ manifest 的文件名可以通过 `node rebuild.mjs --config <path>` 指定，�
 ```json
 {
   "manifestVersion": 1,
-  "engineVersion": "0.1.0",
+  "engineVersion": "0.2.0",
   "template": "source/book.html",
   "engineStyles": ["source/engine/base.css"],
+  "devStyles": ["source/engine/workbench.css"],
   "bookStyles": ["source/book.css"],
   "engineScripts": ["source/engine/runtime.js"],
-  "engineTools": ["source/engine/build.mjs"],
+  "devScripts": ["source/engine/workbench.js"],
+  "engineTools": ["source/engine/records.mjs", "source/engine/snapshot.mjs", "source/engine/build.mjs", "rebuild.mjs"],
   "bookScripts": ["source/book.js"],
   "dataScripts": ["data/kb-registry.js", "data/content.js"],
   "assets": [],
   "figures": [],
   "referencesIndex": "references/index.md",
-  "output": "index.html"
+  "output": "index.html",
+  "publishOutput": "dist/index.html"
 }
 ```
 
-示例 `engineVersion` 仅展示格式，不是已发布版本。未使用的输入列表可以为空；实际文件必须存在。`data/assets-inline.js`、`data/memory-snapshot.js` 由构建生成，不再由作者加入 `dataScripts` 重复内联。
+示例 `engineVersion` 仅展示格式。未使用的输入列表可以为空；实际文件必须存在。`devStyles` 与 `devScripts` 仅在 `--target dev` 构建时注入，在 `--target publish` 构建时被完整排除；源壳中如有 `<!-- WK_DEV_ONLY_START -->...<!-- WK_DEV_ONLY_END -->` 区块，也会在 `publish` 构建时剥离。`publishOutput` 须与 `output` 路径不同，避免本地写作版与公开分享版互相覆盖。`data/assets-inline.js`、`data/memory-snapshot.js` 由构建生成，不再由作者加入 `dataScripts` 重复内联。
 
 assets 项的最小形状为 `{id, path}`，映射本地位图等资源；figures 项为 `{targetKey, inputs}`，inputs 是该图内容、布局数据及必要渲染源码的相对路径列表。它们属于构建 manifest，不要求构建通过执行 bookScripts 来发现资源或图形依赖。
 

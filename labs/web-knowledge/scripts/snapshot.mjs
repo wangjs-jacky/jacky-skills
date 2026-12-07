@@ -11,15 +11,15 @@ export function snapshotSource(snapshot) {
   return SNAPSHOT_HEADER + `window.KB_MEMORY_SNAPSHOT = JSON.parse(${literal});\n`;
 }
 
-export function writeSnapshot(directory, { config = 'book.build.json', output = 'data/memory-snapshot.js', replaceUnknown = false } = {}) {
+export function writeSnapshot(directory, { config = 'book.build.json', output = 'data/memory-snapshot.js', target = 'dev', replaceUnknown = false } = {}) {
   const knowledge = loadKnowledge(directory, { config });
-  const snapshot = buildSnapshot(knowledge);
+  const snapshot = buildSnapshot(knowledge, { target });
   const destination = resolveWithin(knowledge.root, output, { exists: false, write: true });
   const sources = new Set([knowledge.indexPath, knowledge.manifest.file, ...knowledge.records.map(({ file }) => file)]);
   if ([...sources].some((file) => canonicalPath(file) === canonicalPath(destination))) throw new KnowledgeError('output-collision', 'Snapshot output would replace an authoritative input');
   if (knowledge.manifest.value) {
     const m = knowledge.manifest.value;
-    for (const input of [m.template, ...['engineStyles', 'bookStyles', 'engineScripts', 'bookScripts', 'dataScripts', 'engineTools'].flatMap((key) => m[key] ?? []), ...(m.assets ?? []).map((a) => a.path), ...(m.figures ?? []).flatMap((f) => f.inputs ?? [])]) {
+    for (const input of [m.template, ...['engineStyles', 'devStyles', 'bookStyles', 'engineScripts', 'devScripts', 'bookScripts', 'dataScripts', 'engineTools'].flatMap((key) => m[key] ?? []), ...(m.assets ?? []).map((a) => a.path), ...(m.figures ?? []).flatMap((f) => f.inputs ?? [])]) {
       if (typeof input === 'string') {
         const source = resolveWithin(knowledge.root, input, { exists: false });
         if (canonicalPath(source) === canonicalPath(destination)) throw new KnowledgeError('output-collision', 'Snapshot output would replace a declared source');
@@ -35,7 +35,7 @@ export function writeSnapshot(directory, { config = 'book.build.json', output = 
     fs.writeFileSync(temporary, snapshotSource(snapshot), { flag: 'wx', mode: 0o600 });
     fs.renameSync(temporary, destination);
   } finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
-  return { ok: true, scope: 'snapshot-generation-only', runtimeValidated: false, bookId: snapshot.bookId, version: snapshot.version, output: path.relative(knowledge.root, destination).split(path.sep).join('/'), counts: { entries: snapshot.entries.length, groups: snapshot.groups?.length ?? 0, consumptions: snapshot.consumptions.length }, warnings: knowledge.warnings };
+  return { ok: true, scope: 'snapshot-generation-only', runtimeValidated: false, target, bookId: snapshot.bookId, version: snapshot.version, output: path.relative(knowledge.root, destination).split(path.sep).join('/'), counts: { entries: snapshot.entries.length, groups: snapshot.groups?.length ?? 0, consumptions: snapshot.consumptions.length }, warnings: knowledge.warnings };
 }
 
 export function main(args = process.argv.slice(2)) {
@@ -43,7 +43,7 @@ export function main(args = process.argv.slice(2)) {
   try {
     options = parseArgs(args, { snapshot: true });
     if (options.help) {
-      console.log('Usage: node snapshot.mjs <book-root> [--config <relative-manifest>] [--output <relative-file>] [--replace-unknown] [--json]\nGenerates a read-only KB_MEMORY_SNAPSHOT from registered JSON machine blocks. No book JavaScript is executed. Existing unknown outputs are preserved unless explicitly replaced.');
+      console.log('Usage: node snapshot.mjs <book-root> [--config <relative-manifest>] [--output <relative-file>] [--target dev|publish] [--replace-unknown] [--json]\nGenerates a read-only KB_MEMORY_SNAPSHOT from registered JSON machine blocks. No book JavaScript is executed. Existing unknown outputs are preserved unless explicitly replaced.');
       return 0;
     }
     const result = writeSnapshot(options.root, options);

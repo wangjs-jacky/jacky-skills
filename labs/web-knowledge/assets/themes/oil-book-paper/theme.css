@@ -1,0 +1,160 @@
+/* Web Knowledge Theme Preset: oil-book-paper (Warm Paper Desk Tokens — Reference Distilled from book.oiloil.org)
+ * Customize --paper-accent and --accent per book topic to keep each book original.
+ */
+:root,
+html[data-theme="light"] {
+  --bg: #FAF8F4;
+  --sidebar-bg: transparent;
+  --topbar-bg: rgba(250, 248, 244, 0.92);
+  --surface-1: #FFFEF9;
+  --surface-2: #F4F0E7;
+  --hover-bg: #F2ECE1;
+  --grid-line: rgba(38, 36, 33, 0.025);
+  --border: #E7E1D6;
+  --border-strong: #D8D0C1;
+  --text-1: #262421;
+  --text-2: #57534C;
+  --text-3: #6E685F;
+  --paper-accent: #C98E26;
+  --accent: #0F766E;
+  --accent-soft: rgba(15, 118, 110, 0.10);
+  --accent-2: #C94A34;
+  --accent-2-soft: rgba(201, 74, 52, 0.10);
+  --warn-text: #9A5B13;
+  --warn-bg: #FDF7E7;
+  --warn-border: #EDD8A3;
+  --ok-text: #0F6B50;
+  --ok-bg: #EDF8F3;
+  --ok-border: #B3E2CE;
+  --bad-text: #B43424;
+  --bad-bg: #FDF1EF;
+  --bad-border: #F5C2BA;
+  --info-text: #1E5086;
+  --info-bg: #EEF4FA;
+  --info-border: #C4D8EE;
+  --code-bg: #1E1C19;
+  --code-text: #F2EEE6;
+  --shadow-1: 0 2px 8px rgba(38, 36, 33, 0.05);
+  --shadow-2: 0 16px 38px rgba(38, 36, 33, 0.10);
+  --sheet-shadow: 0 12px 34px rgba(38, 36, 33, 0.055), 0 1px 3px rgba(38, 36, 33, 0.04);
+}
+
+html[data-theme="dark"] {
+  --bg: #141312;
+  --sidebar-bg: transparent;
+  --topbar-bg: rgba(20, 19, 18, 0.90);
+  --surface-1: #1C1B19;
+  --surface-2: #252320;
+  --hover-bg: rgba(255, 248, 235, 0.06);
+  --grid-line: rgba(255, 248, 235, 0.026);
+  --border: rgba(240, 232, 218, 0.10);
+  --border-strong: rgba(240, 232, 218, 0.18);
+  --text-1: #F2EFE9;
+  --text-2: #BDB6AA;
+  --text-3: #8F877B;
+  --paper-accent: #E8B84B;
+  --accent: #34D399;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-2: #F07A65;
+  --accent-2-soft: rgba(240, 122, 101, 0.15);
+  --warn-text: #F3C969;
+  --warn-bg: rgba(232, 184, 75, 0.13);
+  --warn-border: rgba(232, 184, 75, 0.28);
+  --ok-text: #4ADE80;
+  --ok-bg: rgba(52, 211, 153, 0.13);
+  --ok-border: rgba(52, 211, 153, 0.28);
+  --bad-text: #F59A8B;
+  --bad-bg: rgba(240, 122, 101, 0.15);
+  --bad-border: rgba(240, 122, 101, 0.28);
+  --info-text: #93C5FD;
+  --info-bg: rgba(59, 130, 246, 0.14);
+  --info-border: rgba(59, 130, 246, 0.28);
+  --code-bg: #100F0E;
+  --code-text: #EAE4D8;
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-2: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --sheet-shadow: 0 16px 42px rgba(0, 0, 0, 0.36);
+}
+
+.bk-eyebrow {
+  font-family: var(--wk-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-accent);
+  margin-bottom: 8px;
+}
+.bk-h1 {
+  font-size: calc(29px * var(--wk-reader-scale));
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+  margin-bottom: 16px;
+}
+.bk-lead {
+  font-size: calc(16px * var(--wk-reader-scale));
+  color: var(--text-2);
+  line-height: 1.88;
+  letter-spacing: 0.02em;
+  margin-bottom: 28px;
+}
+.bk-h2 {
+  font-size: calc(21px * var(--wk-reader-scale));
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-1);
+  margin: 46px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.bk-h3 {
+  font-size: calc(16.5px * var(--wk-reader-scale));
+  font-weight: 700;
+  color: var(--text-1);
+  margin: 26px 0 10px;
+  padding-left: 11px;
+  border-left: 3px solid var(--paper-accent);
+}
+.bk-p {
+  font-size: calc(15.8px * var(--wk-reader-scale));
+  color: var(--text-2);
+  line-height: 1.88;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+.bk-p strong { color: var(--text-1); font-weight: 600; }
+.bk-p code, .bk-list code {
+  font-family: var(--wk-mono);
+  font-size: 0.86em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.bk-list {
+  margin: 10px 0 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text-2);
+  font-size: calc(15.2px * var(--wk-reader-scale));
+  line-height: 1.84;
+}
+.bk-list strong { color: var(--text-1); }
+.bk-callout {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--paper-accent);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+.bk-term {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1.5px dashed var(--accent);
+  cursor: pointer;
+}

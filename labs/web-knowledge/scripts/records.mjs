@@ -249,7 +249,8 @@ function receiptItems(record, bookId, version) {
   return values;
 }
 
-export function buildSnapshot(knowledge) {
+export function buildSnapshot(knowledge, { target = 'dev' } = {}) {
+  if (!['dev', 'publish'].includes(target)) fail('target', 'Target must be dev or publish');
   const visibleGroups = knowledge.groups.filter((g) => g.visibility === 'shareable' && g.display !== undefined);
   const visibleIds = new Set(visibleGroups.map((g) => g.id));
   const groups = visibleGroups.map((g) => ({ id: g.id, parentId: visibleIds.has(g.parentId) ? g.parentId : null, display: publicValue(g.display, 'Group display') }));
@@ -258,19 +259,24 @@ export function buildSnapshot(knowledge) {
     if (!record) continue;
     if (record.visibility === 'shareable' && record.display !== undefined) {
       const out = { id: entry.id, kind: typeof record.kind === 'string' ? record.kind : 'knowledge', display: publicValue(record.display, 'Knowledge display') };
+      if (record.evidence) out.evidence = { status: record.evidence.status, lastVerified: record.evidence.lastVerified };
       if (record.exportSourcePath === true) out.sourcePath = path.posix.normalize(entry.path.replaceAll('\\', '/'));
       if (entry.groupIds) out.groupIds = entry.groupIds.filter((g) => visibleIds.has(g));
       entries.push(out);
     }
-    if (record.role === 'consumption-receipt') consumptions.push(...receiptItems(record, knowledge.index.bookId, knowledge.index.version));
+    if (record.role === 'consumption-receipt') {
+      const parsed = receiptItems(record, knowledge.index.bookId, knowledge.index.version);
+      if (target === 'dev') consumptions.push(...parsed);
+    }
   }
   const snapshot = {
     protocolVersion: 1,
+    buildTarget: target,
     bookId: knowledge.index.bookId,
     version: knowledge.index.version,
     entries,
     migrations: knowledge.index.migrations ?? [],
-    consumptions,
+    consumptions: target === 'publish' ? [] : consumptions,
   };
   if (knowledge.index.groups !== undefined) snapshot.groups = groups;
   return publicValue(snapshot, 'Public snapshot');
@@ -295,7 +301,7 @@ function cssResources(css, label, issues) {
   for (const m of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/giu)) if (!checkResource(m[1] ?? m[2] ?? m[3])) issues.push({ code: 'external-resource', message: `${label} contains a non-inline CSS resource` });
 }
 
-export function inspectHtml(html, { label = 'Built HTML', strict = true } = {}) {
+export function inspectHtml(html, { label = 'Built HTML', strict = true, target = 'dev' } = {}) {
   const issues = [], warnings = [];
   anchors(html, label, issues);
   const resourceNames = new Set(['src', 'poster', 'xlink:href', 'background']);
@@ -323,23 +329,41 @@ export function inspectHtml(html, { label = 'Built HTML', strict = true } = {}) 
   for (const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/giu)) cssResources(m[1], label, issues);
   for (const m of html.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/giu)) cssResources(m[1] ?? m[2], label, issues);
   if (/<foreignObject\b/iu.test(html)) warnings.push('foreignObject export compatibility requires an actual target-browser test');
+  if (target === 'publish') {
+    if (html.includes('<!-- WK_DEV_ONLY_START -->') || html.includes('<!-- WK_DEV_ONLY_END -->')) {
+      issues.push({ code: 'dev-leak', message: `${label} still contains WK_DEV_ONLY markers` });
+    }
+    if (/\bWK_WORKBENCH\b|wk-wb-root|source\/engine\/workbench\.(?:js|css)/u.test(html)) {
+      issues.push({ code: 'dev-leak', message: `${label} contains dev-only authoring workbench code or styles` });
+    }
+    if (/"consumptions":\s*\[\s*\{|\\?"consumptions\\?":\s*\[\s*\{/u.test(html)) {
+      issues.push({ code: 'dev-leak', message: `${label} contains non-empty consumption receipts` });
+    }
+  }
   return { issues, warnings };
 }
 
-export function inspectBook(directory, { config = 'book.build.json', mode = 'source' } = {}) {
+export function inspectBook(directory, { config = 'book.build.json', mode = 'source', target = 'dev' } = {}) {
   if (!['source', 'built'].includes(mode)) fail('mode', 'Mode must be source or built');
+  if (!['dev', 'publish'].includes(target)) fail('target', 'Target must be dev or publish');
   const knowledge = loadKnowledge(directory, { config, requireManifest: true });
-  const snapshot = buildSnapshot(knowledge), manifest = knowledge.manifest.value, root = knowledge.root;
+  const snapshot = buildSnapshot(knowledge, { target }), manifest = knowledge.manifest.value, root = knowledge.root;
   const issues = [], warnings = [...knowledge.warnings], inputs = new Set([knowledge.indexPath]);
   id(manifest.engineVersion, 'engineVersion');
   const template = resolveWithin(root, manifest.template), output = resolveWithin(root, manifest.output, { exists: false, write: true });
   if (!/\.html?$/iu.test(manifest.output)) fail('manifest-output', 'Manifest output must be an HTML file');
+  let publishOutput = null;
+  if (manifest.publishOutput !== undefined) {
+    if (!/\.html?$/iu.test(manifest.publishOutput)) fail('manifest-output', 'Manifest publishOutput must be an HTML file');
+    publishOutput = resolveWithin(root, manifest.publishOutput, { exists: false, write: true });
+    if (canonicalPath(publishOutput) === canonicalPath(output)) fail('output-collision', 'publishOutput must differ from dev output');
+  }
   inputs.add(template); inputs.add(knowledge.manifest.file);
   const templateHtml = read(template, 'HTML source');
   const templateInspection = inspectHtml(templateHtml, { label: 'HTML source', strict: false });
   issues.push(...templateInspection.issues); warnings.push(...templateInspection.warnings);
   const owned = new Set();
-  for (const role of ['engineStyles', 'bookStyles', 'engineScripts', 'bookScripts', 'dataScripts', 'engineTools']) {
+  for (const role of ['engineStyles', 'devStyles', 'bookStyles', 'engineScripts', 'devScripts', 'bookScripts', 'dataScripts', 'engineTools']) {
     for (const input of array(manifest[role] ?? [], role)) {
       const file = resolveWithin(root, input), real = fs.realpathSync(file);
       if (owned.has(real)) fail('duplicate-input', 'Build input is registered in multiple ownership roles');
@@ -366,14 +390,17 @@ export function inspectBook(directory, { config = 'book.build.json', mode = 'sou
   }
   for (const { file } of knowledge.records) inputs.add(file);
   if ([...inputs].some((input) => canonicalPath(input) === canonicalPath(output))) fail('output-collision', 'Build output would replace a source input');
+  if (publishOutput && [...inputs].some((input) => canonicalPath(input) === canonicalPath(publishOutput))) fail('output-collision', 'Publish output would replace a source input');
   if (mode === 'built') {
-    const html = read(resolveWithin(root, manifest.output), 'Built HTML');
-    const inspection = inspectHtml(html);
+    const builtRel = target === 'publish' ? (manifest.publishOutput ?? manifest.output) : manifest.output;
+    const html = read(resolveWithin(root, builtRel), target === 'publish' ? 'Publish HTML' : 'Built HTML');
+    const inspection = inspectHtml(html, { label: target === 'publish' ? 'Publish HTML' : 'Built HTML', strict: true, target });
     issues.push(...inspection.issues); warnings.push(...inspection.warnings);
   }
   return {
     ok: issues.length === 0,
     mode,
+    target,
     scope: 'static-checks-only',
     runtimeValidated: false,
     bookId: snapshot.bookId,
@@ -391,13 +418,13 @@ export function isMain(url) {
 }
 
 export function parseArgs(args, { snapshot = false } = {}) {
-  const result = { root: null, config: 'book.build.json', json: false, help: false, ...(snapshot ? { output: 'data/memory-snapshot.js', replaceUnknown: false } : { mode: 'source' }) };
+  const result = { root: null, config: 'book.build.json', target: 'dev', json: false, help: false, ...(snapshot ? { output: 'data/memory-snapshot.js', replaceUnknown: false } : { mode: 'source' }) };
   for (let i = 0; i < args.length; i++) {
     const value = args[i];
     if (value === '--help' || value === '-h') result.help = true;
     else if (value === '--json') result.json = true;
     else if (snapshot && value === '--replace-unknown') result.replaceUnknown = true;
-    else if (['--config', snapshot ? '--output' : '--mode'].includes(value)) {
+    else if (['--config', '--target', snapshot ? '--output' : '--mode'].includes(value)) {
       if (!args[i + 1] || args[i + 1].startsWith('-')) fail('arguments', 'An option is missing its value');
       result[value.slice(2)] = args[++i];
     } else if (value.startsWith('-') || result.root !== null) fail('arguments', 'Unknown option or extra positional argument');

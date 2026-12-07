@@ -5,7 +5,12 @@ description: "登记、检索和接续 Web Knowledge 知识书工程，按每本
 
 # Web Knowledge OPS
 
-管理一本本知识书的档案与接续入口。当前提供可运行的本地登记工具和工作协议；不宣称预制离线引擎、真实知识书或全套页面功能已经完成。
+管理一本本知识书的档案、构建边界与接续入口。批注工作台与双目标构建底座（`dev` / `publish`）封装在 `web-knowledge` 的 `assets/engine/` 中；本 OPS 负责项目台账登记、迭代演化留痕、验收证据与发布前边界核对。
+
+## 本地写作版与公开分享版边界
+
+- 每本书区分两类生成物：**本地写作版（`dev`，默认 `index.html`）**含批注工作台、困惑根因分析与记忆层视图，仅供作者本地读写与 AI 闭环迭代；**公开分享版（`publish`，默认 `dist/index.html`）**由 `node rebuild.mjs --target publish` 生成，剥离全部批注工作台与消费回执。
+- 凡涉及在线预览（如 Cloudflare Tunnel/Pages）、静态站点发布或发给外部读者时，**只允许交付通过 `validate-book.mjs --mode built --target publish` 校验的 `publish` 成品**，禁止把带批注台的 `dev` 版发布出去。
 
 ## 安装与触发
 

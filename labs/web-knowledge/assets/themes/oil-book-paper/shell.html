@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-font="sans" data-size="md">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{BOOK_TITLE}}｜Web Knowledge 交互知识书</title>
+<!-- WK_STYLES_SLOT -->
+</head>
+<body>
+<div class="wk-desk-grid" aria-hidden="true"></div>
+<div class="wk-backdrop" id="wkBackdrop"></div>
+
+<div class="wk-shell" id="wkShell">
+  <!-- 极简纸色半透明顶栏 -->
+  <header class="wk-header">
+    <div class="wk-header-left">
+      <button type="button" class="wk-icon-btn wk-toc-toggle" id="wkMenuBtn" title="收起 / 展开目录 (Ctrl+B / ⌘B)" aria-label="收起或展开目录"></button>
+      <span class="wk-header-brand">{{BOOK_TITLE}}</span>
+      <span class="wk-header-sep">/</span>
+      <span class="wk-crumb" id="wkCrumb">导读</span>
+    </div>
+    <div class="wk-header-right">
+      <div class="wk-search-wrap">
+        <span class="wk-search-ico" id="wkSearchIcon" aria-hidden="true"></span>
+        <input type="search" id="wkSearchInput" class="wk-search-input" placeholder="搜索章节、概念、规则… (/)" aria-label="全局搜索" autocomplete="off" />
+        <div class="wk-search-results" id="wkSearchResults" hidden></div>
+      </div>
+      <button type="button" class="wk-icon-btn" id="wkShortcutBtn" title="快捷键说明 (?)" aria-label="查看快捷键"></button>
+      <button type="button" class="wk-icon-btn" id="wkThemeBtn" title="切换浅色纸面 / 暖暗书桌 (Shift+D)" aria-label="切换浅暗主题">
+        <span id="wkThemeIcon" class="wk-ico-slot" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 独立外置透明无框轻目录（>=1360px 浮于左外边距，支持 Ctrl+B / ⌘B 折叠） -->
+  <aside class="wk-sidebar" id="wkSidebar" aria-label="知识书目录">
+    <div class="wk-side-meta">
+      <div class="wk-brand-kicker" id="wkBookVer">WEB KNOWLEDGE · v1.0</div>
+      <div class="wk-brand-title">{{BOOK_TITLE}}</div>
+      <div class="wk-progress-meta">
+        <span>阅读进度</span>
+        <span id="wkProgressText">1 / 1</span>
+      </div>
+      <div class="wk-progress-track"><div class="wk-progress-bar" id="wkProgressBar"></div></div>
+    </div>
+    <nav class="wk-toc" id="wkToc" aria-label="章节列表"></nav>
+    <div class="wk-side-foot">
+      <button type="button" class="wk-collapse-btn" id="wkCollapseBtn" title="收起目录 (Ctrl+B / ⌘B)" aria-label="收起或展开目录">
+        <span class="wk-ico-slot" id="wkCollapseIcon" aria-hidden="true"></span>
+        <span>收起目录</span>
+        <kbd class="wk-kbd">Ctrl+B</kbd>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 绝对视口居中纸页舞台 -->
+  <div class="wk-stage">
+    <div class="wk-center-col">
+      <!-- 纸页上方阅读调谐条（非衬线/衬线 + Lucide 6 档字号独立增减） -->
+      <div class="wk-tuner-bar">
+        <span class="wk-tuner-edition">{{BOOK_SUBTITLE}}</span>
+        <div class="wk-tuner-controls">
+          <div class="wk-seg" role="group" aria-label="字体切换">
+            <button type="button" class="wk-seg-btn active" data-wk-font="sans">非衬线</button>
+            <button type="button" class="wk-seg-btn" data-wk-font="serif">衬线</button>
+          </div>
+          <div class="wk-seg" role="group" aria-label="字号增减（6 档）">
+            <button type="button" class="wk-seg-btn wk-seg-ico" id="wkSizeDownBtn" title="缩小字号 (-)" aria-label="缩小字号"></button>
+            <button type="button" class="wk-seg-btn" id="wkSizeResetBtn" title="点击重置默认字号 (0)">100%</button>
+            <button type="button" class="wk-seg-btn wk-seg-ico" id="wkSizeUpBtn" title="放大字号 (+)" aria-label="放大字号"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 独立暖白纸页（内含正文与全部交互实验室） -->
+      <main class="wk-reader wk-paper-sheet" id="wkReader" tabindex="-1">
+        <div class="wk-pages-host" id="wkPagesHost"></div>
+        <nav class="wk-pager" id="wkPager" aria-label="上下篇切换"></nav>
+        <footer class="wk-colophon">{{BOOK_TITLE}} · Web Knowledge 交互知识书</footer>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- 字号 / 快捷键即时微提示 -->
+<div class="wk-scale-toast" id="wkScaleToast" role="status" aria-live="polite" hidden></div>
+
+<!-- 快捷键帮助浮层 -->
+<div class="wk-shortcut-backdrop" id="wkShortcutBackdrop" hidden></div>
+<div class="wk-shortcut-pop" id="wkShortcutPop" role="dialog" aria-modal="true" aria-label="快捷键一览" hidden>
+  <div class="wk-shortcut-head">
+    <strong class="wk-shortcut-title"><span class="wk-ico-slot" id="wkShortcutHeadIcon" aria-hidden="true"></span><span>阅读快捷键</span></strong>
+    <button type="button" class="wk-icon-close" id="wkShortcutClose" aria-label="关闭快捷键面板"></button>
+  </div>
+  <div class="wk-shortcut-list">
+    <div class="wk-shortcut-row"><span>收起 / 展开左侧目录</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">Ctrl</kbd><kbd class="wk-kbd">B</kbd><span class="wk-key-or">/</span><kbd class="wk-kbd">⌘B</kbd></span></div>
+    <div class="wk-shortcut-row"><span>全局搜索章节与概念</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">/</kbd><span class="wk-key-or">/</span><kbd class="wk-kbd">⌘K</kbd></span></div>
+    <div class="wk-shortcut-row"><span>放大 / 缩小字号（6 档）</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">+</kbd><kbd class="wk-kbd">-</kbd></span></div>
+    <div class="wk-shortcut-row"><span>重置默认字号（100%）</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">0</kbd></span></div>
+    <div class="wk-shortcut-row"><span>切换浅色 / 暗色主题</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">Shift</kbd><kbd class="wk-kbd">D</kbd></span></div>
+    <div class="wk-shortcut-row"><span>切换上一篇 / 下一篇</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">[</kbd><kbd class="wk-kbd">]</kbd></span></div>
+    <div class="wk-shortcut-row"><span>打开 / 关闭此快捷键面板</span><span class="wk-shortcut-keys"><kbd class="wk-kbd">?</kbd></span></div>
+  </div>
+</div>
+
+<!-- 术语浮动解释卡 -->
+<div class="wk-glossary-pop" id="wkGlossaryPop" role="dialog" aria-label="概念解释" hidden>
+  <div class="wk-glossary-head">
+    <strong id="wkGlossaryTerm"></strong>
+    <button type="button" class="wk-icon-close" id="wkGlossaryClose" aria-label="关闭解释"></button>
+  </div>
+  <p id="wkGlossaryDef"></p>
+</div>
+
+<!-- 高清灯箱 -->
+<div class="wk-lightbox" id="wkLightbox" role="dialog" aria-modal="true" aria-label="图片放大预览" hidden>
+  <div class="wk-lb-bar">
+    <div class="wk-lb-title" id="wkLbTitle"></div>
+    <div class="wk-lb-controls">
+      <button type="button" class="wk-lb-btn" id="wkLbCloseBtn" aria-label="关闭预览"><span class="wk-ico-slot" id="wkLbCloseIcon" aria-hidden="true"></span><span>关闭</span></button>
+    </div>
+  </div>
+  <div class="wk-lb-stage">
+    <div class="wk-lb-canvas" id="wkLbCanvas">
+      <img id="wkLbImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<!-- KB_DATA_START -->
+<!-- KB_DATA_END -->
+</body>
+</html>

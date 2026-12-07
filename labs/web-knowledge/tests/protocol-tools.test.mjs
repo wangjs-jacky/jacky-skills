@@ -270,3 +270,152 @@ test('CLI runs through a symbolic installation entry and reports failures withou
   assert.ok(!result.stderr.includes(f.root));
   assert.match(execFileSync(process.execPath, [link, '--help'], { encoding: 'utf8' }), /Usage:/);
 });
+
+test('dev vs publish snapshot strips consumption receipts in publish and preserves evidence status', (t) => {
+  const receipt = {
+    protocolVersion: 1, id: 'receipt', role: 'consumption-receipt', visibility: 'private',
+    bookId: 'book.example', feedbackPackageId: 'pkg', sourceVersion: 'v1.0', targetVersion: 'v1.1',
+    items: [{ annotationId: 'n1', revision: 1, contentHash: hash, outcome: 'resolved' }]
+  };
+  const f = fixture(t, {
+    entries: [
+      ['idea', '规则.md', record('idea', { evidence: { status: 'documented', lastVerified: null } })],
+      ['receipt', '回执.md', receipt],
+    ]
+  });
+  const devSnap = buildSnapshot(loadKnowledge(f.root), { target: 'dev' });
+  const pubSnap = buildSnapshot(loadKnowledge(f.root), { target: 'publish' });
+  assert.equal(devSnap.buildTarget, 'dev');
+  assert.equal(devSnap.consumptions.length, 1);
+  assert.deepEqual(devSnap.entries[0].evidence, { status: 'documented', lastVerified: null });
+  assert.equal(pubSnap.buildTarget, 'publish');
+  assert.deepEqual(pubSnap.consumptions, []);
+});
+
+test('publish static validation rejects leaked dev workbench, dev markers, or receipts', (t) => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'source/workbench.js'), 'window.WK_WORKBENCH = {};\n');
+  fs.writeFileSync(path.join(f.root, 'source/workbench.css'), '.wk-wb-root{display:block}\n');
+  f.writeManifest({ ...f.manifest, devStyles: ['source/workbench.css'], devScripts: ['source/workbench.js'], publishOutput: 'dist/index.html' });
+  assert.equal(inspectBook(f.root, { mode: 'source' }).ok, true);
+
+  fs.mkdirSync(path.join(f.root, 'dist'), { recursive: true });
+  const cleanPublish = '<!doctype html><html><head><style>body{margin:0}</style></head><body><!-- KB_DATA_START --><script>window.WK_BUILD_TARGET="publish";</script><!-- KB_DATA_END --></body></html>';
+  fs.writeFileSync(path.join(f.root, 'dist/index.html'), cleanPublish);
+  assert.equal(inspectBook(f.root, { mode: 'built', target: 'publish' }).ok, true);
+
+  const leakedPublish = '<!doctype html><html><head></head><body><!-- WK_DEV_ONLY_START --><!-- KB_DATA_START --><script>window.WK_WORKBENCH={};window.KB_MEMORY_SNAPSHOT={"consumptions":[{"annotationId":"a"}]};</script><!-- KB_DATA_END --></body></html>';
+  fs.writeFileSync(path.join(f.root, 'dist/index.html'), leakedPublish);
+  const res = inspectBook(f.root, { mode: 'built', target: 'publish' });
+  assert.equal(res.ok, false);
+  assert.equal(res.issues.filter((i) => i.code === 'dev-leak').length, 3);
+});
+
+test('bundled reusable workbench engine parses cleanly, supports in-page annotations, and computes exact SHA-256 vectors', () => {
+  const engineDir = fileURLToPath(new URL('../assets/engine/', import.meta.url));
+  const wbJs = fs.readFileSync(path.join(engineDir, 'workbench.js'), 'utf8');
+  const wbCss = fs.readFileSync(path.join(engineDir, 'workbench.css'), 'utf8');
+  assert.ok(!/<\/script/iu.test(wbJs));
+  assert.ok(!/<\/style/iu.test(wbCss));
+  assert.ok(wbCss.includes('.wk-wb-margin-layer') && wbCss.includes('mark.wk-wb-hl') && wbCss.includes('.wk-wb-drawer'));
+  new vm.Script(wbJs, { filename: 'workbench.js' });
+  const sandbox = {
+    window: { WK_BUILD_TARGET: 'dev', localStorage: { length: 0, getItem: () => null, setItem: () => {} }, addEventListener: () => {} },
+    document: { readyState: 'loading', addEventListener: () => {} }
+  };
+  sandbox.window.window = sandbox.window;
+  vm.runInNewContext(wbJs, sandbox);
+  assert.equal(sandbox.window.WK_WORKBENCH.version, '0.4.0');
+  assert.equal(typeof sandbox.window.WK_WORKBENCH.openDrawer, 'function');
+  assert.equal(typeof sandbox.window.WK_WORKBENCH.setNotesVisible, 'function');
+  assert.equal(typeof sandbox.window.WK_WORKBENCH.refreshInPageAnnotations, 'function');
+  assert.equal(sandbox.window.WK_WORKBENCH.sha256('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+
+  // Publish guard: workbench must stay completely unmounted under publish target
+  const pubSandbox = {
+    window: { WK_BUILD_TARGET: 'publish', localStorage: { length: 0, getItem: () => null, setItem: () => {} }, addEventListener: () => {} },
+    document: { readyState: 'loading', addEventListener: () => {} }
+  };
+  pubSandbox.window.window = pubSandbox.window;
+  vm.runInNewContext(wbJs, pubSandbox);
+  assert.equal(pubSandbox.window.WK_WORKBENCH, undefined);
+});
+
+test('bundled stable HTML theme presets (jacky-blog-book & oil-book-paper) pass static shell, CSS and JS syntax checks', () => {
+  const themesDir = fileURLToPath(new URL('../assets/themes/', import.meta.url));
+  for (const theme of ['jacky-blog-book', 'oil-book-paper']) {
+    const dir = path.join(themesDir, theme);
+    const shell = fs.readFileSync(path.join(dir, 'shell.html'), 'utf8');
+    const baseCss = fs.readFileSync(path.join(dir, 'base.css'), 'utf8');
+    const themeCss = fs.readFileSync(path.join(dir, 'theme.css'), 'utf8');
+    const runtimeJs = fs.readFileSync(path.join(dir, 'runtime.js'), 'utf8');
+    assert.equal(shell.split('<!-- WK_STYLES_SLOT -->').length, 2, `${theme} needs one WK_STYLES_SLOT`);
+    assert.equal(shell.split('<!-- KB_DATA_START -->').length, 2, `${theme} needs one KB_DATA_START`);
+    assert.equal(shell.split('<!-- KB_DATA_END -->').length, 2, `${theme} needs one KB_DATA_END`);
+    assert.ok(!/<\/style/iu.test(baseCss) && !/<\/style/iu.test(themeCss), `${theme} CSS has unsafe closing tag`);
+    assert.ok(!/<\/script/iu.test(runtimeJs), `${theme} JS has unsafe closing tag`);
+    assert.ok(!/WK_WORKBENCH|wk-wb-root/u.test(shell + baseCss + themeCss + runtimeJs), `${theme} must stay pure without dev workbench leak`);
+    new vm.Script(runtimeJs, { filename: `${theme}/runtime.js` });
+  }
+});
+
+test('bundled engine and both official templates forbid Unicode/emoji UI icon symbols and ship valid components kit', () => {
+  const engineDir = fileURLToPath(new URL('../assets/engine/', import.meta.url));
+  const themesDir = fileURLToPath(new URL('../assets/themes/', import.meta.url));
+  const compCss = fs.readFileSync(path.join(engineDir, 'components.css'), 'utf8');
+  const compJs = fs.readFileSync(path.join(engineDir, 'components.js'), 'utf8');
+  assert.ok(!/<\/style/iu.test(compCss));
+  assert.ok(!/<\/script/iu.test(compJs));
+  new vm.Script(compJs, { filename: 'components.js' });
+
+  const forbidden = /[✎📋🗂👁🙈✕−▾★🎨⬇⬆⇅🖼📍💬💡📝🔄📎🗑↩⋮☀☾☰📚✏️✍️🧩]/u;
+  const checkFiles = [
+    path.join(engineDir, 'components.js'),
+    path.join(engineDir, 'workbench.js'),
+    path.join(themesDir, 'jacky-blog-book', 'shell.html'),
+    path.join(themesDir, 'jacky-blog-book', 'runtime.js'),
+    path.join(themesDir, 'oil-book-paper', 'shell.html'),
+    path.join(themesDir, 'oil-book-paper', 'runtime.js')
+  ];
+  for (const file of checkFiles) {
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    const bad = lines
+      .map((l, idx) => ({ line: idx + 1, text: l.trim() }))
+      .filter((x) => x.text && !x.text.startsWith('//') && !x.text.startsWith('*') && !x.text.startsWith('<!--') && forbidden.test(x.text));
+    assert.deepEqual(bad, [], `Forbidden UI symbol/emoji found in ${path.basename(file)}`);
+  }
+});
+
+test('init-book.mjs scaffolds both jacky-blog-book and oil-book-paper templates that build and pass all 3 static validators', async (t) => {
+  const { initBook, THEMES } = await import(new URL('../scripts/init-book.mjs', import.meta.url));
+  assert.deepEqual(Object.keys(THEMES).sort(), ['jacky-blog-book', 'oil-book-paper']);
+
+  for (const themeId of Object.keys(THEMES)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `wk-init-${themeId}-`));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const res = await initBook({
+      targetDir: dir,
+      theme: themeId,
+      bookId: `book.test-${themeId}`,
+      title: `测试书（${themeId}）`,
+      subtitle: '模板脚手架端到端验证',
+      withQuiz: true,
+      build: true
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.theme, themeId);
+    assert.equal(res.built.length, 2);
+    assert.ok(fs.existsSync(path.join(dir, 'index.html')));
+    assert.ok(fs.existsSync(path.join(dir, 'dist/index.html')));
+
+    const srcCheck = inspectBook(dir, { mode: 'source' });
+    const devCheck = inspectBook(dir, { mode: 'built', target: 'dev' });
+    const pubCheck = inspectBook(dir, { mode: 'built', target: 'publish' });
+    assert.equal(srcCheck.ok, true, `${themeId} source validation: ${JSON.stringify(srcCheck.issues)}`);
+    assert.equal(devCheck.ok, true, `${themeId} dev validation: ${JSON.stringify(devCheck.issues)}`);
+    assert.equal(pubCheck.ok, true, `${themeId} publish validation: ${JSON.stringify(pubCheck.issues)}`);
+    assert.equal(srcCheck.warnings.length, 0);
+    assert.equal(devCheck.warnings.length, 0);
+    assert.equal(pubCheck.warnings.length, 0);
+  }
+});

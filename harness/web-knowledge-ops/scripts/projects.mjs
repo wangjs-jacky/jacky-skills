@@ -116,12 +116,14 @@ export function readBook(bookPath, requestedIndex) {
   try { book = fs.realpathSync(bookPath); } catch { fail('missing_book', 'book directory does not exist'); }
   if (!fs.statSync(book).isDirectory()) fail('missing_book', 'book must be a directory');
   let indexPath = requestedIndex;
-  if (!indexPath && exists(path.join(book, 'book.build.json'))) {
+  let publishOutput = null;
+  if (exists(path.join(book, 'book.build.json'))) {
     const manifest = relativeInput(book, 'book.build.json', 'build manifest');
     let data;
     try { data = JSON.parse(fs.readFileSync(manifest.real, 'utf8')); } catch { fail('invalid_manifest', 'book.build.json is not valid JSON'); }
     if (!data || typeof data !== 'object' || Array.isArray(data)) fail('invalid_manifest', 'book.build.json must be an object');
-    indexPath = data.referencesIndex;
+    if (!indexPath) indexPath = data.referencesIndex;
+    if (typeof data.publishOutput === 'string' && data.publishOutput.trim()) publishOutput = data.publishOutput.trim();
   }
   const entry = relativeInput(book, indexPath || 'references/index.md', 'references index');
   const data = fenced(fs.readFileSync(entry.real, 'utf8'), 'kb-index').data;
@@ -130,7 +132,7 @@ export function readBook(bookPath, requestedIndex) {
   const version = text(data.version, 'version');
   const title = data.title === undefined ? bookId : text(data.title, 'title');
   const bookTypes = normalizeTypes(data.bookTypes || []);
-  return { book, bookId, bookVersion: version, title, bookTypes, referencesIndex: entry.relative };
+  return { book, bookId, bookVersion: version, title, bookTypes, referencesIndex: entry.relative, publishOutput };
 }
 function normalizeTypes(values) {
   if (!Array.isArray(values)) fail('invalid_value', 'bookTypes must be an array');
@@ -232,6 +234,7 @@ export function registerProject(options = {}) {
     bookTypes,
     repoPath: book.book,
     referencesIndex: book.referencesIndex,
+    ...(book.publishOutput ? { publishOutput: book.publishOutput } : {}),
     bookVersion: book.bookVersion,
     observedGit: liveGit,
   };
