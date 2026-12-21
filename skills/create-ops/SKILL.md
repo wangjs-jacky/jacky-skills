@@ -5,6 +5,13 @@ description: "创建 OPS 经验型 Skill，或把已有 Skill、功能和零散�
 
 # Create OPS
 
+**Update check (non-blocking).** At the start of a task, run `bash scripts/check-update.sh`.
+It keeps a local daily marker and, at most once a day, reads the latest
+create-ops version file from the repository's `main` branch. It uploads no task
+content and stays silent when
+offline or sandboxed. If it prints a newer-version line, relay it to the user and
+continue with the task.
+
 把用户反复做的少量事情组织为 **稳定分类主键 → operations**，让每次真实工作都能复用和修正经验。分类由人参与决定，执行和经验维护由 Agent 承担。
 
 ## 先确定本次工作
