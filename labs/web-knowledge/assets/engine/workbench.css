@@ -117,15 +117,21 @@
   }
 }
 
-/* Prevent topbar breadcrumb/search from colliding with expanded floatbar */
-body:has(#wkWbFloatbar.has-items) .wk-topbar-right,
-body:has(#wkWbFloatbar.has-items) .wk-header-right {
-  margin-right: 384px;
-}
-@media (max-width: 980px) {
-  body:has(#wkWbFloatbar.has-items) .wk-topbar-right,
-  body:has(#wkWbFloatbar.has-items) .wk-header-right {
+/* Prevent topbar breadcrumb/search from colliding with floating authoring bar */
+@media (min-width: 981px) {
+  body:has(#wkWbFloatbar) .wk-topbar {
+    padding-right: 444px;
+  }
+  body:has(#wkWbFloatbar) .wk-topbar-right {
     margin-right: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  body:has(#wkWbFloatbar) .wk-crumb {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -217,17 +223,17 @@ body:has(#wkWbFloatbar.has-items) .wk-header-right {
   color: #ffffff;
 }
 
-/* Active annotation-mode banner */
+/* Active annotation-mode banner — strictly opaque surface so scrolled content never bleeds through */
 .wk-wb-banner {
   position: sticky;
-  top: 56px;
+  top: 58px;
   z-index: 45;
   margin: 0 auto 14px;
   max-width: 840px;
   padding: 9px 14px;
   border-radius: 12px;
-  border: 1px solid var(--wb-danger);
-  background: color-mix(in srgb, var(--wb-danger-soft) 78%, var(--wb-surface));
+  border: 1px solid color-mix(in srgb, var(--wb-danger) 48%, var(--wb-border-strong));
+  background: color-mix(in srgb, var(--wb-danger) 7%, var(--wb-surface));
   color: var(--wb-text);
   display: flex;
   flex-wrap: wrap;
@@ -236,7 +242,7 @@ body:has(#wkWbFloatbar.has-items) .wk-header-right {
   gap: 10px;
   font-family: var(--wb-font);
   font-size: 12.5px;
-  box-shadow: var(--wb-shadow-1);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
 }
 .wk-wb-banner-text {
   display: flex;
@@ -312,8 +318,13 @@ body:has(#wkWbFloatbar.has-items) .wk-header-right {
   cursor: pointer;
   vertical-align: middle;
 }
-body.wk-wb-annotating .wk-wb-sec-btn {
+body.wk-wb-annotating .wk-wb-sec-btn,
+.bk-lab:hover .wk-wb-widget-btn {
   display: inline-flex;
+}
+.wk-wb-widget-btn {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 .wk-wb-sec-btn:hover {
   background: var(--wb-danger);

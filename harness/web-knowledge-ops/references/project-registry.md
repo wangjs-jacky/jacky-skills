@@ -13,6 +13,7 @@ node scripts/projects.mjs show --project <stable-key> --json
 - `--references-index`：相对本书根的入口；缺省取 book.build.json 的 referencesIndex，再缺省 references/index.md。
 - `--relocate`：将同一 bookId 的原 project 改指已验证的新工程，不移动或删除旧工程。
 - `--root`：选择已存在的 OPS 根目录，用于隔离验证或只读安装的唯一可写档案源，不同时维护多份档案。
+- `register` 会自动从 `book.build.json` / `kb-index` 读取并保存可选的 `styleOrigin` 风格溯源。
 
 key 使用小写英文数字和连字符，不接受目录分隔符或 `..`。登记前核对 Git 根就是给定工程，工程不在 OPS 内且不与 OPS 共用 Git 仓库；入口须真实位于工程内。
 

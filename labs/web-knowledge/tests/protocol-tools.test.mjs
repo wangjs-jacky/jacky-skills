@@ -419,3 +419,454 @@ test('init-book.mjs scaffolds both jacky-blog-book and oil-book-paper templates 
     assert.equal(pubCheck.warnings.length, 0);
   }
 });
+
+test('styles lifecycle: custom style A -> cross-topic book -> edit -> draft/seal B preserves full recipe & immutability of A', async (t) => {
+  const {
+    listStyles,
+    findStyle,
+    verifyStyles,
+    createStyleDraft,
+    sealStyleDraft,
+    diffBookAgainstStyle
+  } = await import(new URL('../scripts/styles.mjs', import.meta.url));
+  const { initBook } = await import(new URL('../scripts/init-book.mjs', import.meta.url));
+
+  const tmpOps = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-ops-e2e-style-'));
+  t.after(() => fs.rmSync(tmpOps, { recursive: true, force: true }));
+
+  // 0. Shared starter profile is discoverable and valid
+  const shared = listStyles({ opsRoot: tmpOps });
+  assert.ok(shared.some((s) => s.styleId === 'WKP-ex01wk8a' && s.slug === 'jacky-explainer' && s.scope === 'shared' && s.status === 'frozen'));
+  assert.equal(findStyle('WKP-ex01wk8a', { opsRoot: tmpOps }).slug, 'jacky-explainer');
+  assert.equal(findStyle('jacky-explainer', { opsRoot: tmpOps }).styleId, 'WKP-ex01wk8a');
+
+  // 1. Seed & seal custom frozen Style A (non-default theme, custom components, custom visualPolicy, custom referenceSkills)
+  const draftAPath = path.join(tmpOps, 'styles/drafts/editorial-a--draft-seed0001.md');
+  fs.mkdirSync(path.dirname(draftAPath), { recursive: true });
+  fs.writeFileSync(draftAPath, [
+    '# 随笔图文编辑风（草稿）',
+    '',
+    fence('wk-style', {
+      schemaVersion: 1,
+      status: 'draft',
+      styleId: null,
+      slug: 'editorial-essay',
+      title: '随笔图文编辑风',
+      version: '1.0.0',
+      scope: 'personal',
+      parentStyleId: null,
+      derivedFrom: [],
+      defaultTheme: 'oil-book-paper',
+      recommendedModules: ['glossary', 'faq'],
+      recommendedComponents: ['flip-cards', 'decision-tree'],
+      visualPolicy: {
+        illustrationSkill: 'image-ops',
+        coverImageSkill: 'image-ops',
+        voiceSkill: null,
+        forbidCodeFallbackDiagrams: true,
+        illustrationCadence: '每章 1-2 张编辑摄影风格主图'
+      },
+      referenceSkills: ['kami', 'image-ops'],
+      updatedAt: '2026-12-09'
+    }),
+    '',
+    '## 一、表述与叙事准则',
+    '',
+    '1. 温和克制的编辑随笔口吻，先讲具体体验再抽原则。',
+    '2. 每章保留留白与节奏，不堆参数表。',
+    '',
+    '## 二、金标准语感样本（Few-shot Anchors）',
+    '',
+    '> 真正让人记住一张照片的往往不是锐度，而是光线落在物体边缘的那半秒停顿。先把场景摆回日常视角，再去拆光圈与快门为什么这样配合。',
+    ''
+  ].join('\n'));
+
+  // Draft must NOT appear in default listStyles or resolve in findStyle before sealing
+  assert.equal(listStyles({ opsRoot: tmpOps }).some((s) => s.slug === 'editorial-essay'), false);
+  assert.throws(() => findStyle('editorial-essay', { opsRoot: tmpOps }), (err) => err.code === 'style_not_found');
+  assert.equal(listStyles({ opsRoot: tmpOps, includeDrafts: true }).some((s) => s.slug === 'editorial-essay' && s.status === 'draft'), true);
+
+  const sealedA = sealStyleDraft({ draftPath: draftAPath, opsRoot: tmpOps });
+  assert.equal(sealedA.ok, true);
+  assert.equal(sealedA.status, 'frozen');
+  assert.match(sealedA.styleId, /^WKP-[a-z0-9]{8}$/);
+  assert.equal(sealedA.draftRemoved, true);
+  assert.equal(fs.existsSync(draftAPath), false);
+  assert.equal(findStyle(sealedA.styleId, { opsRoot: tmpOps }).integrity, 'verified');
+
+  // 2. Create cross-topic Book 1 (《摄影入门》) from Style A
+  const book1Dir = path.join(tmpOps, 'wk-photo-intro');
+  const resBook1 = await initBook({
+    targetDir: book1Dir,
+    style: sealedA.styleId,
+    opsRoot: tmpOps,
+    bookId: 'book.photo-intro',
+    title: '摄影入门',
+    build: true
+  });
+  assert.equal(resBook1.ok, true);
+  assert.equal(resBook1.theme, 'oil-book-paper');
+  assert.equal(resBook1.withFaq, true);
+  assert.equal(resBook1.withQuiz, false);
+  assert.equal(resBook1.styleOrigin.mode, 'style');
+  assert.equal(resBook1.styleOrigin.styleId, sealedA.styleId);
+  assert.equal(resBook1.styleRecipe.visualPolicy.illustrationSkill, 'image-ops');
+  assert.deepEqual(resBook1.styleRecipe.recommendedComponents, ['flip-cards', 'decision-tree']);
+  assert.deepEqual(resBook1.styleRecipe.referenceSkills, ['kami', 'image-ops']);
+  assert.equal(inspectBook(book1Dir, { mode: 'source' }).ok, true);
+  assert.equal(inspectBook(book1Dir, { mode: 'built', target: 'dev' }).ok, true);
+  assert.equal(inspectBook(book1Dir, { mode: 'built', target: 'publish' }).ok, true);
+
+  // 3. Evolve Book 1: add book-only rule, refine portable rule, mount before-after-slider, and add an assets/illustrations/ file
+  const bookOnlyRel = 'rules/photo-book-only.md';
+  fs.writeFileSync(path.join(book1Dir, 'references', bookOnlyRel), [
+    '# 摄影入门本书专属规则',
+    '',
+    fence('kb-record', {
+      protocolVersion: 1,
+      id: 'rule.photo-book-only',
+      kind: 'writing-style',
+      styleScope: 'book-only',
+      visibility: 'shareable',
+      evidence: { status: 'documented', lastVerified: null },
+      display: { title: '摄影入门章节硬约定', summary: '仅限摄影入门：第 4 章固定讲暗房冲洗，主标题必须聚焦 35mm 胶片。' }
+    }),
+    '',
+    'BOOK_ONLY_LEAK_GUARD: 第 4 章固定讲暗房冲洗，全书只讨论 35mm 街拍胶片。',
+    ''
+  ].join('\n'));
+  const idxPath = path.join(book1Dir, 'references/index.md');
+  const idxRaw = fs.readFileSync(idxPath, 'utf8');
+  const idxMatch = idxRaw.match(/```kb-index\n([\s\S]*?)\n```/);
+  const idxObj = JSON.parse(idxMatch[1]);
+  idxObj.entries.push({
+    id: 'rule.photo-book-only',
+    path: bookOnlyRel,
+    groupIds: ['group.writing-style'],
+    summary: '仅限摄影入门的章节约束',
+    readWhen: ['修订摄影入门时']
+  });
+  fs.writeFileSync(idxPath, idxRaw.replace(idxMatch[0], fence('kb-index', idxObj)));
+
+  const portablePath = path.join(book1Dir, 'references/rules/inherited-style-profile.md');
+  fs.appendFileSync(portablePath, '\n3. 讲参数对比时先给同一场景的前后对比图。\n');
+
+  const contentPath = path.join(book1Dir, 'data/content.js');
+  fs.writeFileSync(
+    contentPath,
+    fs.readFileSync(contentPath, 'utf8').replace(
+      '<div class="bk-grid-2">',
+      '<div class="bk-lab" data-wk-comp="before-after-slider" data-wk-data-key="exposureCompare"></div><div class="bk-grid-2">'
+    )
+  );
+  fs.mkdirSync(path.join(book1Dir, 'assets/illustrations'), { recursive: true });
+  fs.writeFileSync(path.join(book1Dir, 'assets/illustrations/ch1.png'), 'fake-png');
+  const manifestPath = path.join(book1Dir, 'book.build.json');
+  const manifestObj = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifestObj.assets = [{ id: 'ch1', path: 'assets/illustrations/ch1.png' }];
+  fs.writeFileSync(manifestPath, JSON.stringify(manifestObj, null, 2) + '\n');
+
+  // 4. Draft Style B from Book 1 WITHOUT passing --parent
+  const draftB = createStyleDraft({
+    fromBook: book1Dir,
+    slug: 'editorial-essay',
+    opsRoot: tmpOps
+  });
+  assert.equal(draftB.ok, true);
+  assert.equal(draftB.status, 'draft');
+  assert.equal(draftB.parentStyleId, sealedA.styleId);
+  assert.deepEqual(draftB.sourceBook.skippedBookOnlyRules, ['rule.photo-book-only']);
+  assert.deepEqual(draftB.pendingTodos, []);
+
+  // Draft B must NOT shadow frozen Style A when resolving slug 'editorial-essay'
+  assert.equal(findStyle('editorial-essay', { opsRoot: tmpOps }).styleId, sealedA.styleId);
+
+  const draftBContent = fs.readFileSync(draftB.draftPath, 'utf8');
+  assert.ok(draftBContent.includes('讲参数对比时先给同一场景的前后对比图'));
+  assert.ok(!draftBContent.includes('BOOK_ONLY_LEAK_GUARD'));
+
+  // 5. Seal Draft B into frozen Style B
+  const sealedB = sealStyleDraft({ draftPath: draftB.draftPath, opsRoot: tmpOps });
+  assert.equal(sealedB.ok, true);
+  assert.match(sealedB.styleId, /^WKP-[a-z0-9]{8}$/);
+  assert.notEqual(sealedB.styleId, sealedA.styleId);
+  assert.equal(sealedB.parentStyleId, sealedA.styleId);
+  assert.equal(sealedB.version, '1.1.0');
+
+  const loadedB = findStyle(sealedB.styleId, { opsRoot: tmpOps });
+  assert.equal(loadedB.defaultTheme, 'oil-book-paper');
+  assert.deepEqual(loadedB.recommendedModules, ['glossary', 'faq', 'memory-snapshot']);
+  assert.deepEqual(loadedB.recommendedComponents, ['flip-cards', 'decision-tree', 'faq-accordion', 'before-after-slider']);
+  assert.equal(loadedB.visualPolicy.illustrationSkill, 'image-ops');
+  assert.equal(loadedB.visualPolicy.illustrationCadence, '每章 1-2 张编辑摄影风格主图');
+  assert.deepEqual(loadedB.referenceSkills, ['kami', 'image-ops']);
+
+  // 6. New book from B gets full evolved preferences; new book from A STILL gets exact original A!
+  const book2Dir = path.join(tmpOps, 'wk-cooking-by-b');
+  const resBook2 = await initBook({ targetDir: book2Dir, style: sealedB.styleId, opsRoot: tmpOps, title: '手冲咖啡指南', build: false });
+  assert.deepEqual(resBook2.styleRecipe.recommendedComponents, ['flip-cards', 'decision-tree', 'faq-accordion', 'before-after-slider']);
+  assert.equal(resBook2.styleRecipe.visualPolicy.illustrationSkill, 'image-ops');
+  assert.ok(fs.readFileSync(path.join(book2Dir, 'references/rules/inherited-style-profile.md'), 'utf8').includes('先给同一场景的前后对比图'));
+
+  const book3Dir = path.join(tmpOps, 'wk-music-by-a');
+  const resBook3 = await initBook({ targetDir: book3Dir, style: sealedA.styleId, opsRoot: tmpOps, title: '古典乐赏析', build: false });
+  assert.deepEqual(resBook3.styleRecipe.recommendedComponents, ['flip-cards', 'decision-tree']);
+  assert.equal(resBook3.styleRecipe.visualPolicy.illustrationSkill, 'image-ops');
+  assert.ok(!fs.readFileSync(path.join(book3Dir, 'references/rules/inherited-style-profile.md'), 'utf8').includes('先给同一场景的前后对比图'));
+
+  // 7. Diff reports honest structural/provenance scope + lineage mismatch even when rules > 600 chars
+  const diffBvsA = diffBookAgainstStyle({ book: book3Dir, style: sealedB.styleId, opsRoot: tmpOps });
+  assert.equal(diffBvsA.checkScope, 'structural-and-provenance-only');
+  assert.equal(diffBvsA.semanticReviewRequired, true);
+  assert.ok(diffBvsA.structuralGaps.some((g) => g.kind === 'lineage'));
+  assert.ok(!JSON.stringify(diffBvsA).includes('去学术腔大白话 + 先抛问题淘汰错解'));
+
+  const diffAvsA = diffBookAgainstStyle({ book: book3Dir, style: sealedA.styleId, opsRoot: tmpOps });
+  assert.equal(diffAvsA.semanticReviewRequired, true);
+  assert.equal(diffAvsA.structuralGaps.some((g) => g.kind === 'lineage'), false);
+
+  // 8. Tampering with a sealed WKP file is detected by verifyStyles & rejected by findStyle
+  assert.equal(verifyStyles({ opsRoot: tmpOps }).ok, true);
+  fs.appendFileSync(sealedB.filePath, '\n擅自篡改已冻结的风格正文。\n');
+  assert.equal(verifyStyles({ opsRoot: tmpOps }).ok, false);
+  assert.throws(() => findStyle(sealedB.styleId, { opsRoot: tmpOps }), (err) => err.code === 'style_tampered');
+});
+
+test('styles.mjs & init-book.mjs guard against legacy unclassified rule leakage, enforce draft seal gates, and replay --from-book --rev', async (t) => {
+  const { createStyleDraft, sealStyleDraft, extractBookStyle } = await import(new URL('../scripts/styles.mjs', import.meta.url));
+  const { initBook } = await import(new URL('../scripts/init-book.mjs', import.meta.url));
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-rev-scope-test-'));
+  t.after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
+
+  const gitCommit = (dir, msg) => {
+    execFileSync('git', ['-C', dir, 'add', '.']);
+    execFileSync('git', ['-C', dir, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qm', msg]);
+    return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  };
+
+  // 1. Legacy book with unclassified writing-style rule containing book-specific subject requirements
+  const legacyDir = path.join(tmpRoot, 'legacy-book');
+  fs.mkdirSync(path.join(legacyDir, 'references/rules'), { recursive: true });
+  fs.writeFileSync(path.join(legacyDir, 'references/rules/narrative.md'), [
+    '# 旧书混写红线',
+    fence('kb-record', {
+      protocolVersion: 1,
+      id: 'rule.legacy-mixed',
+      kind: 'writing-style',
+      visibility: 'shareable',
+      evidence: { status: 'documented', lastVerified: null },
+      display: { title: '旧书混写红线', summary: '包含具体题材的旧规则' }
+    }),
+    '全书主标题必须锚定跨引擎上下文交接，作者自研软件 Paws 统一留在第 4 课。'
+  ].join('\n'));
+  fs.writeFileSync(path.join(legacyDir, 'references/index.md'), '# Index\n' + fence('kb-index', {
+    protocolVersion: 1,
+    bookId: 'book.legacy',
+    title: '旧书',
+    version: 'v1.6',
+    entries: [registration('rule.legacy-mixed', 'rules/narrative.md')],
+    migrations: []
+  }));
+
+  // --from-book into unrelated topic MUST skip unclassified legacy rules by default
+  const photoDir = path.join(tmpRoot, 'photo-from-legacy');
+  const resFromLegacy = await initBook({ targetDir: photoDir, fromBook: legacyDir, title: '摄影入门', build: false });
+  assert.equal(resFromLegacy.ok, true);
+  assert.deepEqual(resFromLegacy.skippedRules.unclassified, ['rule.legacy-mixed']);
+  assert.ok(resFromLegacy.warnings.length > 0);
+  const photoRulesText = fs.readdirSync(path.join(photoDir, 'references/rules'))
+    .map((f) => fs.readFileSync(path.join(photoDir, 'references/rules', f), 'utf8')).join('\n');
+  assert.ok(!photoRulesText.includes('跨引擎上下文交接'));
+  assert.ok(!photoRulesText.includes('Paws 统一留在第 4 课'));
+
+  // draft from legacy book puts unclassified rules behind TODO gate & requires Few-shot Anchors before seal
+  const legacyDraft = createStyleDraft({ fromBook: legacyDir, slug: 'from-legacy', opsRoot: tmpRoot });
+  assert.ok(legacyDraft.pendingTodos.includes('decontextualize-rules'));
+  assert.ok(legacyDraft.pendingTodos.includes('add-few-shot-anchors'));
+  assert.throws(() => sealStyleDraft({ draftPath: legacyDraft.draftPath, opsRoot: tmpRoot }), (err) => err.code === 'draft_incomplete');
+
+  // Remove TODOs without adding real Few-shot Anchors -> rejected with missing_few_shot_anchors
+  const noTodo = fs.readFileSync(legacyDraft.draftPath, 'utf8').replace(/<!--\s*WK_DRAFT_TODO:[^>]+-->/g, '');
+  fs.writeFileSync(legacyDraft.draftPath, noTodo);
+  assert.throws(() => sealStyleDraft({ draftPath: legacyDraft.draftPath, opsRoot: tmpRoot }), (err) => err.code === 'missing_few_shot_anchors');
+
+  // Add real anchor & clean rules -> seal succeeds
+  fs.appendFileSync(legacyDraft.draftPath, '\n> 先用一段人人经历过的具体场景把问题立住，再淘汰直觉错解，读者自然跟着往下走。\n');
+  const sealedLegacy = sealStyleDraft({ draftPath: legacyDraft.draftPath, opsRoot: tmpRoot });
+  assert.equal(sealedLegacy.ok, true);
+  assert.match(sealedLegacy.styleId, /^WKP-[a-z0-9]{8}$/);
+
+  // 2. --from-book --rev <git-commit> reads exact historical revision, unaffected by later commits or dirty edits
+  const gitBookDir = path.join(tmpRoot, 'git-book');
+  await initBook({ targetDir: gitBookDir, style: 'WKP-ex01wk8a', bookId: 'book.versioned', title: '可回溯版本书', build: false });
+  execFileSync('git', ['init', '-q', gitBookDir]);
+  const ruleFile = path.join(gitBookDir, 'references/rules/inherited-style-profile.md');
+  fs.appendFileSync(ruleFile, '\nREV1_MARKER: 保持简明案例先行。\n');
+  const rev1 = gitCommit(gitBookDir, 'v1 style');
+
+  fs.writeFileSync(ruleFile, fs.readFileSync(ruleFile, 'utf8').replace('REV1_MARKER: 保持简明案例先行。', 'REV2_MARKER: 改成学术综述长文。'));
+  const rev2 = gitCommit(gitBookDir, 'v2 style');
+  fs.appendFileSync(ruleFile, '\nDIRTY_UNCOMMITTED_MARKER\n');
+
+  const extractedRev1 = extractBookStyle(gitBookDir, { rev: rev1 });
+  assert.equal(extractedRev1.sourceMode, 'git-rev');
+  assert.equal(extractedRev1.sourceGitRev, rev1);
+  assert.ok(extractedRev1.portableRules[0].markdownBody.includes('REV1_MARKER'));
+  assert.ok(!extractedRev1.portableRules[0].markdownBody.includes('REV2_MARKER'));
+  assert.ok(!extractedRev1.portableRules[0].markdownBody.includes('DIRTY_UNCOMMITTED_MARKER'));
+
+  const childFromRev1 = path.join(tmpRoot, 'child-from-rev1');
+  const resRev1 = await initBook({ targetDir: childFromRev1, fromBook: gitBookDir, rev: rev1, title: '复用 rev1 的新书', build: true });
+  assert.equal(resRev1.styleOrigin.mode, 'book');
+  assert.equal(resRev1.styleOrigin.sourceMode, 'git-rev');
+  assert.equal(resRev1.styleOrigin.sourceGitRev, rev1);
+  const childRuleText = fs.readFileSync(path.join(childFromRev1, 'references/rules/inherited-style-profile.md'), 'utf8');
+  assert.ok(childRuleText.includes('REV1_MARKER'));
+  assert.ok(!childRuleText.includes('REV2_MARKER'));
+  assert.equal(inspectBook(childFromRev1, { mode: 'built', target: 'publish' }).ok, true);
+
+  const extractedHead = extractBookStyle(gitBookDir);
+  assert.equal(extractedHead.sourceMode, 'working-tree');
+  assert.equal(extractedHead.sourceGitRev, rev2);
+  assert.equal(extractedHead.workingTreeDirty, true);
+  assert.ok(extractedHead.portableRules[0].markdownBody.includes('DIRTY_UNCOMMITTED_MARKER'));
+});
+
+test('v0.5.0 components kit exposes full interactive suite, supports mp4 MIME in build.mjs, and builds valid offline playground', async (t) => {
+  const engineDir = fileURLToPath(new URL('../assets/engine/', import.meta.url));
+  const compJs = fs.readFileSync(path.join(engineDir, 'components.js'), 'utf8');
+  const buildMjs = fs.readFileSync(path.join(engineDir, 'build.mjs'), 'utf8');
+  assert.ok(buildMjs.includes("'.mp4'") && buildMjs.includes('video/mp4'));
+
+  const sandbox = { window: {} };
+  sandbox.window.window = sandbox.window;
+  vm.runInNewContext(compJs, sandbox);
+  const kit = sandbox.window.WK_COMPONENTS;
+  assert.equal(kit.version, '0.5.0');
+  for (const fn of [
+    'initFaqAccordion', 'initSelfTest', 'initInteractiveDemo', 'initScenarioSwitcher',
+    'initXrayCompare', 'initProgressiveViewer', 'initSearchableTrace', 'initVideoShowcase',
+    'initCardGrid', 'initFlipCards', 'initStepper', 'initDecisionTree', 'initBeforeAfterSlider'
+  ]) {
+    assert.equal(typeof kit[fn], 'function', `Expected WK_COMPONENTS.${fn}`);
+  }
+
+  const { buildPlayground } = await import(new URL('../scripts/build-playground.mjs', import.meta.url));
+  const { inspectHtml } = await import(new URL('../scripts/records.mjs', import.meta.url));
+  const tmpOut = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wk-pg-')), 'playground.html');
+  t.after(() => fs.rmSync(path.dirname(tmpOut), { recursive: true, force: true }));
+  const pg = buildPlayground({ output: tmpOut });
+  assert.equal(pg.ok, true);
+  const html = fs.readFileSync(tmpOut, 'utf8');
+  const check = inspectHtml(html, { label: 'Playground HTML', strict: true, target: 'publish' });
+  assert.deepEqual(check.issues, []);
+});
+
+test('validate-book enforces hero cover image presence, valid heroImage refs, and blocks .wk-hero-bg !important override', async (t) => {
+  const { initBook } = await import(new URL('../scripts/init-book.mjs', import.meta.url));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-hero-check-'));
+  t.after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
+
+  const bookDir = path.join(tmpRoot, 'hero-book');
+  const res = await initBook({
+    targetDir: bookDir,
+    theme: 'jacky-blog-book',
+    bookId: 'book.hero-check',
+    title: '头图校验测试书',
+    build: true
+  });
+  assert.equal(res.ok, true);
+
+  // 1. Freshly scaffolded jacky-blog-book ships bundled oil-painting fallback heroes and passes
+  const manifestPath = path.join(bookDir, 'book.build.json');
+  const origManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.ok(origManifest.assets.some((a) => a.id.startsWith('hero-oil-')), 'Expected bundled hero-oil-* fallback assets');
+  const cleanCheck = inspectBook(bookDir, { mode: 'source' });
+  assert.equal(cleanCheck.ok, true, JSON.stringify(cleanCheck.issues));
+
+  // 2. Removing all hero assets from a hero-banner book must fail with hero-missing
+  const noHeroManifest = { ...origManifest, assets: [] };
+  fs.writeFileSync(manifestPath, JSON.stringify(noHeroManifest, null, 2) + '\n');
+  const missingHeroCheck = inspectBook(bookDir, { mode: 'source' });
+  assert.equal(missingHeroCheck.ok, false);
+  assert.ok(missingHeroCheck.issues.some((i) => i.code === 'hero-missing'));
+
+  // Restore manifest
+  fs.writeFileSync(manifestPath, JSON.stringify(origManifest, null, 2) + '\n');
+
+  // 3. Overriding .wk-hero-bg background with !important in book.css must fail with hero-bg-override
+  const bookCssPath = path.join(bookDir, 'source/book.css');
+  const origCss = fs.readFileSync(bookCssPath, 'utf8');
+  fs.writeFileSync(bookCssPath, origCss + '\n.wk-hero-bg { background: linear-gradient(135deg, #000, #111) !important; }\n');
+  const overrideCheck = inspectBook(bookDir, { mode: 'source' });
+  assert.equal(overrideCheck.ok, false);
+  assert.ok(overrideCheck.issues.some((i) => i.code === 'hero-bg-override'));
+  fs.writeFileSync(bookCssPath, origCss);
+
+  // 4. Referencing an unregistered heroImage in data/content.js must fail with hero-asset-missing
+  const contentPath = path.join(bookDir, 'data/content.js');
+  const origContent = fs.readFileSync(contentPath, 'utf8');
+  fs.writeFileSync(contentPath, origContent.replace("id: 'page.intro',", "id: 'page.intro',\n        heroImage: 'hero-nonexistent',"));
+  const badRefCheck = inspectBook(bookDir, { mode: 'source' });
+  assert.equal(badRefCheck.ok, false);
+  assert.ok(badRefCheck.issues.some((i) => i.code === 'hero-asset-missing'));
+  fs.writeFileSync(contentPath, origContent);
+});
+
+test('all web-knowledge CLI scripts execute cleanly through a symlinked skill directory', (t) => {
+  const f = fixture(t);
+  const skillRoot = fileURLToPath(new URL('..', import.meta.url));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wk-symlink-dir-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+  const linkedSkill = path.join(tmpDir, 'web-knowledge-link');
+  fs.symlinkSync(skillRoot, linkedSkill, 'dir');
+  const runLinked = (scriptName, args) => {
+    const res = spawnSync(process.execPath, [path.join(linkedSkill, 'scripts', scriptName), ...args], { encoding: 'utf8' });
+    assert.equal(res.status, 0, `${scriptName} failed: ${res.stderr}`);
+    assert.ok(res.stdout.trim().length > 0, `${scriptName} silently exited without stdout`);
+    return res.stdout;
+  };
+
+  const snap = JSON.parse(runLinked('snapshot.mjs', [f.root, '--json']));
+  assert.equal(snap.ok, true);
+
+  const val = JSON.parse(runLinked('validate-book.mjs', [f.root, '--mode', 'source', '--json']));
+  assert.equal(val.ok, true);
+
+  const themes = JSON.parse(runLinked('init-book.mjs', ['--list-themes', '--json']));
+  assert.equal(themes.ok, true);
+  assert.ok(themes.themes.length >= 2);
+
+  const stylesList = JSON.parse(runLinked('styles.mjs', ['list', '--json']));
+  assert.equal(stylesList.ok, true);
+  assert.ok(stylesList.styles.some((s) => s.styleId === 'WKP-ex01wk8a'));
+
+  const pgOut = path.join(tmpDir, 'playground-via-symlink.html');
+  const pg = JSON.parse(runLinked('build-playground.mjs', ['--output', pgOut, '--json']));
+  assert.equal(pg.ok, true);
+  assert.ok(fs.existsSync(pgOut));
+});
+
+test('golden inline interactive SVG diagram template is self-contained, parses cleanly, and uses --svg-* CSS tokens', async () => {
+  const { inspectHtml } = await import(new URL('../scripts/records.mjs', import.meta.url));
+  const templatePath = fileURLToPath(new URL('../references/diagram-template.html', import.meta.url));
+  assert.ok(fs.existsSync(templatePath), 'Expected references/diagram-template.html');
+  const html = fs.readFileSync(templatePath, 'utf8');
+
+  const check = inspectHtml(html, { label: 'Golden Diagram Template', strict: true, target: 'publish' });
+  const nonBookAnchorIssues = check.issues.filter((i) => i.code !== 'data-anchors');
+  assert.deepEqual(nonBookAnchorIssues, []);
+
+  assert.match(html, /html\[data-theme="light"\]/);
+  assert.match(html, /html\[data-theme="dark"\]/);
+  assert.match(html, /--svg-stage-bg:/);
+  assert.match(html, /scroll-margin-top:/);
+  assert.match(html, /prefers-reduced-motion:\s*reduce/);
+  assert.ok(!/<marker[^>]*>[\s\S]*?fill="#/i.test(html), 'SVG marker paths must use --svg-* CSS variables rather than hardcoded hex fills');
+
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, 'Expected inline <script> block in diagram-template.html');
+  new vm.Script(scriptMatch[1], { filename: 'diagram-template.html' });
+});

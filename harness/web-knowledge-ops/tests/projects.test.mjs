@@ -180,3 +180,33 @@ test('CLI can run through a symlink without silently skipping main', () => run(f
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), { ok: true, projects: [] });
 }));
+
+test('CLI executes cleanly through a symlinked skill directory without silently skipping main', () => run(f => {
+  const dirLink = path.join(f.temp, 'web-knowledge-ops-link');
+  fs.symlinkSync(sourceRoot, dirLink, 'dir');
+  const linkedScript = path.join(dirLink, 'scripts', 'projects.mjs');
+  const listRes = spawnSync(process.execPath, [linkedScript, 'list', '--root', f.root, '--json'], { encoding: 'utf8' });
+  assert.equal(listRes.status, 0, listRes.stderr);
+  assert.deepEqual(JSON.parse(listRes.stdout), { ok: true, projects: [] });
+  const helpRes = spawnSync(process.execPath, [linkedScript, '--help'], { encoding: 'utf8' });
+  assert.equal(helpRes.status, 0, helpRes.stderr);
+  assert.match(helpRes.stdout, /Commands:/);
+}));
+
+test('register captures optional styleOrigin and styles/ (including drafts/) is git-ignored', () => run(f => {
+  execFileSync('git', ['init', '-q', f.root]);
+  fs.copyFileSync(path.join(sourceRoot, '.gitignore'), path.join(f.root, '.gitignore'));
+  const book = f.book('styled', 'book.styled');
+  fs.writeFileSync(path.join(book, 'book.build.json'), JSON.stringify({
+    referencesIndex: 'references/index.md',
+    styleOrigin: { mode: 'style', styleId: 'WKP-ex01wk8a', styleSlug: 'jacky-explainer' }
+  }));
+  const reg = registerProject({ root: f.root, project: 'styled', book });
+  assert.equal(reg.project.styleOrigin.styleId, 'WKP-ex01wk8a');
+  assert.equal(reg.project.bookStyleId, undefined);
+  const found = showProject({ root: f.root, project: 'styled' });
+  assert.equal(found.project.styleOrigin.styleId, 'WKP-ex01wk8a');
+  const ignored = execFileSync('git', ['-C', f.root, 'check-ignore', 'styles/custom--wkp-12345678.md', 'styles/drafts/custom--draft-12345678.md'], { encoding: 'utf8' });
+  assert.match(ignored, /styles\/custom--wkp-12345678\.md/);
+  assert.match(ignored, /styles\/drafts\/custom--draft-12345678\.md/);
+}));

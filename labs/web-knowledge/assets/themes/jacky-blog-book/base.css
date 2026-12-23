@@ -351,7 +351,10 @@ body:has(#wkWbFloatbar) .wk-topbar-right {
 .wk-hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 29, 40, 0.36) 0%, rgba(20, 29, 40, 0.62) 55%, rgba(16, 23, 33, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(18, 28, 38, 0.08) 0%, rgba(18, 28, 38, 0.26) 48%, rgba(15, 23, 34, 0.68) 100%);
+}
+html[data-theme="dark"] .wk-hero-scrim {
+  background: linear-gradient(180deg, rgba(12, 18, 26, 0.22) 0%, rgba(12, 18, 26, 0.42) 48%, rgba(10, 15, 22, 0.78) 100%);
 }
 .wk-hero-inner {
   position: relative;
@@ -367,7 +370,8 @@ body:has(#wkWbFloatbar) .wk-topbar-right {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: rgba(140, 238, 224, 0.95);
+  color: rgba(226, 250, 245, 0.96);
+  text-shadow: 0 1px 6px rgba(10, 18, 28, 0.55);
   margin-bottom: 8px;
 }
 .wk-hero-title {
@@ -375,7 +379,7 @@ body:has(#wkWbFloatbar) .wk-topbar-right {
   font-weight: 700;
   line-height: 1.28;
   color: #ffffff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 2px 14px rgba(10, 18, 28, 0.46);
   margin-bottom: 10px;
 }
 .wk-hero-meta {
@@ -384,7 +388,8 @@ body:has(#wkWbFloatbar) .wk-topbar-right {
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: rgba(240, 245, 250, 0.86);
+  color: rgba(244, 248, 252, 0.92);
+  text-shadow: 0 1px 6px rgba(10, 18, 28, 0.48);
 }
 .wk-meta-sep { opacity: 0.55; }
 

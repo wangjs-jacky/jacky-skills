@@ -91,6 +91,14 @@ export function readManifest(root, config = 'book.build.json', { required = fals
   if (!fs.existsSync(file)) return { file, value: null };
   const value = parseJson(read(file, 'Build manifest'), 'Build manifest');
   if (!object(value) || value.manifestVersion !== 1) fail('manifest-version', 'Build manifest must use manifestVersion 1');
+  if (value.styleOrigin !== undefined) {
+    if (!object(value.styleOrigin)) fail('schema', 'Build manifest styleOrigin must be an object');
+    publicValue(value.styleOrigin, 'Build manifest styleOrigin');
+  }
+  if (value.styleRecipe !== undefined) {
+    if (!object(value.styleRecipe)) fail('schema', 'Build manifest styleRecipe must be an object');
+    publicValue(value.styleRecipe, 'Build manifest styleRecipe');
+  }
   return { file, value };
 }
 
@@ -193,6 +201,10 @@ export function loadKnowledge(directory, { config = 'book.build.json', requireMa
   if (index.protocolVersion !== 1) fail('index-version', 'References index must use protocolVersion 1');
   id(index.bookId, 'bookId'); id(index.version, 'Book version');
   publicValue({ bookId: index.bookId, version: index.version }, 'Book identity');
+  if (index.styleOrigin !== undefined) {
+    if (!object(index.styleOrigin)) fail('schema', 'styleOrigin must be an object');
+    publicValue(index.styleOrigin, 'Book styleOrigin');
+  }
   const entries = array(index.entries, 'entries'), groups = index.groups === undefined ? [] : array(index.groups, 'groups');
   const ids = new Set(), paths = new Set(), groupIds = new Set(), records = [], warnings = [];
   for (const group of groups) {
@@ -217,6 +229,7 @@ export function loadKnowledge(directory, { config = 'book.build.json', requireMa
     if (record) {
       if (record.protocolVersion !== 1 || record.id !== entry.id) fail('record-identity', 'Knowledge record protocol or identity does not match its registration');
       displayOf(record, 'Knowledge record'); evidenceOf(record, 'Knowledge record');
+      if (record.styleScope !== undefined && !['portable', 'book-only'].includes(record.styleScope)) fail('style-scope', 'Knowledge record styleScope must be portable or book-only');
       if (record.role !== undefined && !text(record.role)) fail('record-role', 'Functional role must be a nonempty identifier');
       if (record.role && record.role !== 'consumption-receipt') warnings.push('Unknown functional role was not executed or granted control-data export');
     }
@@ -260,6 +273,7 @@ export function buildSnapshot(knowledge, { target = 'dev' } = {}) {
     if (record.visibility === 'shareable' && record.display !== undefined) {
       const out = { id: entry.id, kind: typeof record.kind === 'string' ? record.kind : 'knowledge', display: publicValue(record.display, 'Knowledge display') };
       if (record.evidence) out.evidence = { status: record.evidence.status, lastVerified: record.evidence.lastVerified };
+      if (record.styleScope) out.styleScope = record.styleScope;
       if (record.exportSourcePath === true) out.sourcePath = path.posix.normalize(entry.path.replaceAll('\\', '/'));
       if (entry.groupIds) out.groupIds = entry.groupIds.filter((g) => visibleIds.has(g));
       entries.push(out);
@@ -279,6 +293,7 @@ export function buildSnapshot(knowledge, { target = 'dev' } = {}) {
     consumptions: target === 'publish' ? [] : consumptions,
   };
   if (knowledge.index.groups !== undefined) snapshot.groups = groups;
+  if (knowledge.index.styleOrigin !== undefined) snapshot.styleOrigin = knowledge.index.styleOrigin;
   return publicValue(snapshot, 'Public snapshot');
 }
 
@@ -363,6 +378,8 @@ export function inspectBook(directory, { config = 'book.build.json', mode = 'sou
   const templateInspection = inspectHtml(templateHtml, { label: 'HTML source', strict: false });
   issues.push(...templateInspection.issues); warnings.push(...templateInspection.warnings);
   const owned = new Set();
+  const bookStyleSources = [];
+  const dataScriptSources = [];
   for (const role of ['engineStyles', 'devStyles', 'bookStyles', 'engineScripts', 'devScripts', 'bookScripts', 'dataScripts', 'engineTools']) {
     for (const input of array(manifest[role] ?? [], role)) {
       const file = resolveWithin(root, input), real = fs.realpathSync(file);
@@ -371,16 +388,61 @@ export function inspectBook(directory, { config = 'book.build.json', mode = 'sou
       if (role === 'dataScripts' && ['data/assets-inline.js', 'data/memory-snapshot.js'].includes(input.replaceAll('\\', '/'))) fail('derived-input', 'Derived data must not be a build input');
       if (role.endsWith('Scripts')) {
         const source = read(file, 'Runtime script');
+        if (role === 'dataScripts') dataScriptSources.push({ path: input, source });
         if (/<\/script/iu.test(source) || source.includes('<!-- KB_DATA_')) issues.push({ code: 'script-boundary', message: 'Runtime source contains an unsafe HTML closing sequence or data anchor' });
         try { new vm.Script(source, { filename: 'runtime-source.js' }); } catch { issues.push({ code: 'script-syntax', message: 'Runtime source is not valid classic JavaScript' }); }
       }
-      if (role.endsWith('Styles') && /<\/style/iu.test(read(file, 'Style source'))) issues.push({ code: 'style-boundary', message: 'Style source contains an unsafe HTML closing sequence' });
+      if (role.endsWith('Styles')) {
+        const css = read(file, 'Style source');
+        if (role === 'bookStyles') bookStyleSources.push({ path: input, css });
+        if (/<\/style/iu.test(css)) issues.push({ code: 'style-boundary', message: 'Style source contains an unsafe HTML closing sequence' });
+      }
     }
   }
   const assetIds = new Set();
+  const assetPaths = new Map();
   for (const asset of array(manifest.assets ?? [], 'assets')) {
     if (!object(asset) || !text(asset.id) || assetIds.has(asset.id)) fail('asset', 'Asset IDs must be unique');
-    assetIds.add(asset.id); inputs.add(resolveWithin(root, asset.path));
+    assetIds.add(asset.id);
+    const resolvedAsset = resolveWithin(root, asset.path);
+    assetPaths.set(asset.id, resolvedAsset);
+    inputs.add(resolvedAsset);
+  }
+  const hasHeroBanner = /\bid\s*=\s*["']wkHeroBg["']|\bclass\s*=\s*["'][^"']*\bwk-hero-bg\b/iu.test(templateHtml);
+  if (hasHeroBanner) {
+    const isRasterImage = (filePath) => /\.(?:jpe?g|png|webp|avif|gif)$/iu.test(filePath);
+    for (const { path: cssRel, css } of bookStyleSources) {
+      const stripped = css.replace(/\/\*[\s\S]*?\*\//gu, '');
+      for (const block of stripped.matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+        if (/(?:^|[\s,>+~])\.wk-hero-bg(?=$|[\s,.:#[>+~])/u.test(block[1]) && /\bbackground(?:-image)?\s*:[^;{}]*!important\b/iu.test(block[2])) {
+          issues.push({ code: 'hero-bg-override', message: `${cssRel} overrides .wk-hero-bg background with !important, blocking chapter hero images` });
+          break;
+        }
+      }
+    }
+    const referencedHeroIds = new Set();
+    for (const { source } of dataScriptSources) {
+      for (const m of source.matchAll(/\bheroImage\s*:\s*(?:'([^']+)'|"([^"]+)")/gu)) {
+        const refId = (m[1] ?? m[2] ?? '').trim();
+        if (refId) referencedHeroIds.add(refId);
+      }
+    }
+    let validHeroAssetCount = 0;
+    for (const heroId of referencedHeroIds) {
+      if (!assetPaths.has(heroId)) {
+        issues.push({ code: 'hero-asset-missing', message: `Chapter heroImage "${heroId}" is not registered in manifest assets` });
+      } else if (!isRasterImage(assetPaths.get(heroId))) {
+        issues.push({ code: 'hero-asset-invalid', message: `Chapter heroImage "${heroId}" must point to a raster image asset` });
+      } else {
+        validHeroAssetCount += 1;
+      }
+    }
+    for (const [assetId, assetFile] of assetPaths.entries()) {
+      if (/^(?:hero|cover)[-_]/iu.test(assetId) && isRasterImage(assetFile)) validHeroAssetCount += 1;
+    }
+    if (validHeroAssetCount === 0) {
+      issues.push({ code: 'hero-missing', message: 'Hero banner template requires at least one raster hero cover image in manifest assets (bundled hero-* fallback or per-chapter heroImage)' });
+    }
   }
   const figureIds = new Set();
   for (const figure of array(manifest.figures ?? [], 'figures')) {
@@ -412,9 +474,13 @@ export function inspectBook(directory, { config = 'book.build.json', mode = 'sou
   };
 }
 
+function resolveRealPath(targetPath) {
+  try { return fs.realpathSync(targetPath); } catch { return path.resolve(targetPath); }
+}
+
 export function isMain(url) {
   if (!process.argv[1]) return false;
-  try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(url)); } catch { return false; }
+  return resolveRealPath(process.argv[1]) === resolveRealPath(fileURLToPath(url));
 }
 
 export function parseArgs(args, { snapshot = false } = {}) {

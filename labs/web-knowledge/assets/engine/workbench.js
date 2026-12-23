@@ -1078,6 +1078,11 @@
       var sh = r.target.shape || {};
       var desc = sh.kind === 'rect' ? '红框区域' : '图钉位置';
       quoteHtml = '<div class="wk-wb-mcard-quote">' + wbIcon('image', 12) + ' ' + escHtml(r.target.targetKey) + ' · ' + desc + '</div>';
+    } else if (r.target.kind === 'section' && r.target.widgetId) {
+      var wEl = document.querySelector('[data-wk-widget="' + r.target.widgetId + '"]');
+      var wt = wEl && wEl.querySelector('.bk-lab-title');
+      var wLabel = wt ? cleanHeadingText(wt).slice(0, 60) : r.target.widgetId;
+      quoteHtml = '<div class="wk-wb-mcard-quote">' + wbIcon('layers', 12) + ' 组件：' + escHtml(wLabel) + '</div>';
     } else if (r.target.kind === 'section' && r.target.contentId) {
       var secEl = document.querySelector('[data-wk-content="' + r.target.contentId + '"]');
       var shd = secEl && secEl.querySelector('h1, h2, h3');
@@ -1313,6 +1318,35 @@
       h.appendChild(btn);
     });
 
+    // 1b. Add "+ 标此组件" buttons inside every [data-wk-widget] interactive lab header so non-selectable widgets can be annotated in 1 click
+    document.querySelectorAll('[data-wk-widget]').forEach(function (wEl) {
+      if (wEl.getAttribute('data-wk-wb-widget')) return;
+      var head = wEl.querySelector('.bk-lab-head');
+      if (!head) return;
+      var widgetId = wEl.getAttribute('data-wk-widget');
+      if (!widgetId) return;
+      wEl.setAttribute('data-wk-wb-widget', '1');
+      var wBtn = document.createElement('button');
+      wBtn.type = 'button';
+      wBtn.className = 'wk-wb-sec-btn wk-wb-widget-btn';
+      wBtn.innerHTML = wbIcon('plus', 11) + '<span>标此组件</span>';
+      wBtn.title = '直接对此交互组件添加批注（无需划选文字）';
+      wBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var pEl = wEl.closest('[data-wk-page]');
+        var secEl = wEl.closest('[data-wk-content]');
+        var titleEl = head.querySelector('.bk-lab-title');
+        var br = head.getBoundingClientRect();
+        openFeedbackModal({
+          kind: 'section',
+          pageId: pEl ? pEl.getAttribute('data-wk-page') : currentPageId(),
+          contentId: secEl ? secEl.getAttribute('data-wk-content') : null,
+          widgetId: widgetId
+        }, '想展开细讲', null, '交互组件：' + (titleEl ? cleanHeadingText(titleEl) : widgetId), { x: br.right + 14, leftX: br.left, y: Math.max(64, br.top) });
+      });
+      head.appendChild(wBtn);
+    });
+
     // 2. Attach direct pin/rect-draw overlay + hover quick-annotate entry to every [data-wk-figure]
     var figRevs = (window.KB_ASSETS_INLINE && window.KB_ASSETS_INLINE.figureRevisions) || {};
     var figNoteMeta = {};
@@ -1468,10 +1502,11 @@
         var fm = figNoteMeta[k];
         wb.anchorMap[k] = fm || { el: pageEl || readerEl(), num: 1, staleQuote: false, staleFigure: true };
       } else {
-        // Section or global style annotation
-        var secContainer = (r.target.contentId && pageEl && pageEl.querySelector('[data-wk-content="' + r.target.contentId + '"]')) || pageEl || readerEl();
-        var hEl = secContainer && secContainer.querySelector('h1, h2, h3');
-        var secKey = r.target.contentId || activePageId;
+        // Widget, section, or global style annotation
+        var wContainer = (r.target.widgetId && pageEl && pageEl.querySelector('[data-wk-widget="' + r.target.widgetId + '"]')) || null;
+        var secContainer = wContainer || (r.target.contentId && pageEl && pageEl.querySelector('[data-wk-content="' + r.target.contentId + '"]')) || pageEl || readerEl();
+        var hEl = wContainer ? (wContainer.querySelector('.bk-lab-head') || wContainer) : (secContainer && secContainer.querySelector('h1, h2, h3'));
+        var secKey = r.target.widgetId ? ('w:' + r.target.widgetId) : (r.target.contentId || activePageId);
         if (!sectionGroups[secKey]) sectionGroups[secKey] = { heading: hEl, container: secContainer, list: [] };
         sectionGroups[secKey].list.push(r);
         wb.anchorMap[k] = { el: hEl || secContainer || readerEl(), num: sectionGroups[secKey].list.length, staleQuote: false, staleFigure: false };

@@ -117,6 +117,7 @@ export function readBook(bookPath, requestedIndex) {
   if (!fs.statSync(book).isDirectory()) fail('missing_book', 'book must be a directory');
   let indexPath = requestedIndex;
   let publishOutput = null;
+  let manifestStyleOrigin = null;
   if (exists(path.join(book, 'book.build.json'))) {
     const manifest = relativeInput(book, 'book.build.json', 'build manifest');
     let data;
@@ -124,6 +125,7 @@ export function readBook(bookPath, requestedIndex) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) fail('invalid_manifest', 'book.build.json must be an object');
     if (!indexPath) indexPath = data.referencesIndex;
     if (typeof data.publishOutput === 'string' && data.publishOutput.trim()) publishOutput = data.publishOutput.trim();
+    if (data.styleOrigin && typeof data.styleOrigin === 'object' && !Array.isArray(data.styleOrigin)) manifestStyleOrigin = data.styleOrigin;
   }
   const entry = relativeInput(book, indexPath || 'references/index.md', 'references index');
   const data = fenced(fs.readFileSync(entry.real, 'utf8'), 'kb-index').data;
@@ -132,7 +134,8 @@ export function readBook(bookPath, requestedIndex) {
   const version = text(data.version, 'version');
   const title = data.title === undefined ? bookId : text(data.title, 'title');
   const bookTypes = normalizeTypes(data.bookTypes || []);
-  return { book, bookId, bookVersion: version, title, bookTypes, referencesIndex: entry.relative, publishOutput };
+  const styleOrigin = manifestStyleOrigin || (data.styleOrigin && typeof data.styleOrigin === 'object' && !Array.isArray(data.styleOrigin) ? data.styleOrigin : null);
+  return { book, bookId, bookVersion: version, title, bookTypes, referencesIndex: entry.relative, publishOutput, styleOrigin };
 }
 function normalizeTypes(values) {
   if (!Array.isArray(values)) fail('invalid_value', 'bookTypes must be an array');
@@ -170,6 +173,7 @@ export function listProjects(options = {}) {
     bookTypes: record.bookTypes,
     repoPath: record.repoPath,
     bookVersion: record.bookVersion,
+    ...(record.styleOrigin ? { styleOrigin: record.styleOrigin } : {}),
     metadataFile: record.metadataFile,
   }));
 }
@@ -235,6 +239,7 @@ export function registerProject(options = {}) {
     repoPath: book.book,
     referencesIndex: book.referencesIndex,
     ...(book.publishOutput ? { publishOutput: book.publishOutput } : {}),
+    ...(book.styleOrigin ? { styleOrigin: book.styleOrigin } : {}),
     bookVersion: book.bookVersion,
     observedGit: liveGit,
   };
@@ -310,9 +315,12 @@ export function main(args = process.argv.slice(2)) {
   } else fail('invalid_arguments', 'unknown command: ' + command);
   console.log(JSON.stringify({ ok: true, ...result }, null, 2));
 }
+function resolveRealPath(targetPath) {
+  try { return fs.realpathSync(targetPath); } catch { return path.resolve(targetPath); }
+}
 function isMain() {
   if (!process.argv[1]) return false;
-  try { return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+  return resolveRealPath(process.argv[1]) === resolveRealPath(fileURLToPath(import.meta.url));
 }
 if (isMain()) {
   try { main(); } catch (error) {

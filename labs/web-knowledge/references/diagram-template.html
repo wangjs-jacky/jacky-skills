@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Web Knowledge · 内联交互流程图 Golden 样式模板</title>
+<style>
+  :root,
+  html[data-theme="light"] {
+    --bg: #F3F5FA;
+    --surface-1: #FFFFFF;
+    --surface-2: #F4F6FB;
+    --border: rgba(30, 41, 59, 0.09);
+    --border-strong: rgba(30, 41, 59, 0.17);
+    --text-1: #182235;
+    --text-2: #435066;
+    --text-3: #7B879B;
+    --accent: #2563EB;
+    --accent-soft: rgba(37, 99, 235, 0.11);
+    --info-text: #1D4ED8;
+    --info-bg: #EFF6FF;
+    --info-border: #BFDBFE;
+    --ok-text: #047857;
+    --ok-bg: #ECFDF5;
+    --ok-border: #A7F3D0;
+    --warn-text: #B45309;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FDE68A;
+    --shadow-1: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+    /* SVG 浅色主题 Token */
+    --svg-stage-bg: #FCFDFE;
+    --svg-zone-bg: #F8FAFC;
+    --svg-zone-stroke: #CBD5E1;
+    --svg-zone-store-bg: #EFF6FF;
+    --svg-zone-store-stroke: #93C5FD;
+    --svg-zone-title: #475569;
+    --svg-node-bg: #FFFFFF;
+    --svg-node-stroke: #94A3B8;
+    --svg-node-accent-bg: #EFF6FF;
+    --svg-node-accent-stroke: #2563EB;
+    --svg-node-ok-bg: #ECFDF5;
+    --svg-node-ok-stroke: #0D9488;
+    --svg-node-warn-bg: #FFFBEB;
+    --svg-node-warn-stroke: #D97706;
+    --svg-title: #0F172A;
+    --svg-sub: #475569;
+    --svg-tag: #2563EB;
+    --svg-tag-ok: #0F766E;
+    --svg-tag-warn: #B45309;
+    --svg-edge: #64748B;
+    --svg-edge-blue: #2563EB;
+    --svg-edge-teal: #0D9488;
+    --svg-edge-amber: #D97706;
+    --svg-label-bg: #FCFDFE;
+    --svg-label-text: #475569;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0D121B;
+    --surface-1: #151D2B;
+    --surface-2: #1C2638;
+    --border: rgba(226, 232, 240, 0.10);
+    --border-strong: rgba(226, 232, 240, 0.18);
+    --text-1: #E7EEF8;
+    --text-2: #B3C0D4;
+    --text-3: #7B8BA3;
+    --accent: #60A5FA;
+    --accent-soft: rgba(96, 165, 250, 0.16);
+    --info-text: #93C5FD;
+    --info-bg: rgba(59, 130, 246, 0.15);
+    --info-border: rgba(59, 130, 246, 0.30);
+    --ok-text: #34D399;
+    --ok-bg: rgba(16, 185, 129, 0.14);
+    --ok-border: rgba(16, 185, 129, 0.30);
+    --warn-text: #FCD34D;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: rgba(245, 158, 11, 0.30);
+    --shadow-1: 0 2px 12px rgba(0, 0, 0, 0.38);
+
+    /* SVG 暗色主题 Token */
+    --svg-stage-bg: #0F1724;
+    --svg-zone-bg: #151F30;
+    --svg-zone-stroke: #334155;
+    --svg-zone-store-bg: #17243D;
+    --svg-zone-store-stroke: #3B82F6;
+    --svg-zone-title: #94A3B8;
+    --svg-node-bg: #1E293B;
+    --svg-node-stroke: #475569;
+    --svg-node-accent-bg: #1B2C4A;
+    --svg-node-accent-stroke: #60A5FA;
+    --svg-node-ok-bg: #122E2B;
+    --svg-node-ok-stroke: #2DD4BF;
+    --svg-node-warn-bg: #2D2312;
+    --svg-node-warn-stroke: #F59E0B;
+    --svg-title: #F1F5F9;
+    --svg-sub: #CBD5E1;
+    --svg-tag: #93C5FD;
+    --svg-tag-ok: #5EEAD4;
+    --svg-tag-warn: #FCD34D;
+    --svg-edge: #94A3B8;
+    --svg-edge-blue: #60A5FA;
+    --svg-edge-teal: #2DD4BF;
+    --svg-edge-amber: #FBBF24;
+    --svg-label-bg: #0F1724;
+    --svg-label-text: #CBD5E1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 60px;
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .demo-shell { max-width: 1040px; margin: 0 auto; }
+  .demo-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 18px;
+  }
+  .demo-head h1 { margin: 0; font-size: 20px; }
+  .demo-theme-btn {
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface-1);
+    color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ==================== 核心图表四段式容器 ==================== */
+  .wk-arch-wrap {
+    margin: 18px 0 32px;
+    scroll-margin-top: 72px;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--surface-1);
+    overflow: hidden;
+    box-shadow: var(--shadow-1);
+  }
+  .wk-arch-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 16px;
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
+  .wk-chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .wk-chip {
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface-1);
+    color: var(--text-2); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .wk-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .wk-chip.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+  .wk-flow-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface-1);
+    color: var(--text-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .wk-flow-btn.on { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-text); }
+  .wk-flow-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  .wk-view-banner {
+    padding: 10px 16px;
+    background: var(--info-bg); border-bottom: 1px solid var(--info-border);
+    color: var(--text-2); font-size: 13.2px; line-height: 1.65;
+  }
+  .wk-view-banner strong { color: var(--info-text); }
+
+  /* ==================== 内联 SVG 样式与动效 ==================== */
+  .wk-svg-stage {
+    background: var(--svg-stage-bg);
+    padding: 12px 10px 10px;
+    overflow-x: auto;
+  }
+  .wk-arch-svg, .wk-sub-svg {
+    width: 100%; min-width: 760px; height: auto;
+    display: block; user-select: none;
+  }
+  .zone-box { fill: var(--svg-zone-bg); stroke: var(--svg-zone-stroke); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .zone-store { fill: var(--svg-zone-store-bg); stroke: var(--svg-zone-store-stroke); stroke-width: 1.3; }
+  .zone-title { font-size: 12px; font-weight: 700; fill: var(--svg-zone-title); }
+
+  .node-g, .sub-node { cursor: pointer; transition: opacity 0.2s ease; }
+  .node-g.dimmed, .edge-g.dimmed { opacity: 0.16; }
+  .n-rect { fill: var(--svg-node-bg); stroke: var(--svg-node-stroke); stroke-width: 1.5; transition: stroke 0.15s ease, stroke-width 0.15s ease, filter 0.15s ease; }
+  .n-rect.n-accent { fill: var(--svg-node-accent-bg); stroke: var(--svg-node-accent-stroke); stroke-width: 1.7; }
+  .n-rect.n-ok { fill: var(--svg-node-ok-bg); stroke: var(--svg-node-ok-stroke); stroke-width: 1.6; }
+  .n-rect.n-warn { fill: var(--svg-node-warn-bg); stroke: var(--svg-node-warn-stroke); stroke-width: 1.6; }
+  .node-g:hover .n-rect, .sub-node:hover .n-rect { stroke: var(--accent); stroke-width: 2.2; }
+  .node-g.selected .n-rect, .sub-node.selected .n-rect {
+    stroke: var(--accent); stroke-width: 2.8;
+    filter: drop-shadow(0 3px 8px rgba(37, 99, 235, 0.24));
+  }
+
+  .nt-main { font-size: 13.5px; font-weight: 700; fill: var(--svg-title); }
+  .nt-sub { font-size: 11.4px; fill: var(--svg-sub); }
+  .nt-tag { font-size: 10.5px; font-weight: 700; fill: var(--svg-tag); }
+  .nt-tag-ok { fill: var(--svg-tag-ok); }
+  .nt-tag-warn { fill: var(--svg-tag-warn); }
+
+  .edge-g { transition: opacity 0.2s ease; }
+  .e-solid { fill: none; stroke: var(--svg-edge); stroke-width: 1.6; }
+  .e-blue { fill: none; stroke: var(--svg-edge-blue); stroke-width: 2; }
+  .e-teal { fill: none; stroke: var(--svg-edge-teal); stroke-width: 2; }
+  .e-amber { fill: none; stroke: var(--svg-edge-amber); stroke-width: 1.8; }
+  .e-blue-dash { fill: none; stroke: var(--svg-edge-blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+  .flow-on .e-flow { animation: wk-march 1.35s linear infinite; stroke-dasharray: 7 5; }
+  @keyframes wk-march { to { stroke-dashoffset: -24; } }
+  @media (prefers-reduced-motion: reduce) { .flow-on .e-flow { animation: none; } }
+
+  .e-label-bg { fill: var(--svg-label-bg); }
+  .e-label { font-size: 11px; fill: var(--svg-label-text); font-weight: 600; }
+  .e-label-blue { font-size: 11px; fill: var(--svg-tag); font-weight: 700; }
+  .e-label-ok { font-size: 11px; fill: var(--svg-tag-ok); font-weight: 700; }
+  .e-label-warn { font-size: 11px; fill: var(--svg-tag-warn); font-weight: 700; }
+
+  /* ==================== 底部联动详情区 ==================== */
+  .wk-pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; border: 1px solid transparent;
+  }
+  .wk-pill.info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+  .wk-pill.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .wk-pill.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+
+  .wk-inspector {
+    border-top: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    background: var(--surface-2);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 240px repeat(3, minmax(0, 1fr));
+    gap: 14px 18px;
+    align-items: start;
+  }
+  .wk-insp-head h3 { margin: 6px 0; font-size: 15.5px; line-height: 1.35; }
+  .wk-insp-head p, .wk-insp-col p { margin: 0; font-size: 13.2px; color: var(--text-2); line-height: 1.68; }
+  .wk-insp-col h4 {
+    margin: 0 0 6px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3);
+  }
+  @media (max-width: 860px) {
+    .wk-inspector { grid-template-columns: 1fr; }
+  }
+
+  .wk-sub-tip {
+    border-top: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    background: var(--surface-2);
+    padding: 12px 16px;
+    font-size: 13.5px; color: var(--text-2); line-height: 1.7;
+  }
+  .wk-sub-tip strong { color: var(--text-1); }
+</style>
+</head>
+<body>
+<div class="demo-shell">
+  <div class="demo-head">
+    <h1>交互流程图 Golden 模板（全景分层 + 子闭环）</h1>
+    <button type="button" class="demo-theme-btn" id="themeBtn">切换浅色 / 暗色主题</button>
+  </div>
+
+  <!-- 样板 1：全景分层架构图（视角筛选 + 流动动效 + 4 栏 Inspector） -->
+  <div class="wk-arch-wrap" id="demoPanoramic">
+    <div class="wk-arch-toolbar">
+      <div class="wk-chip-group" role="tablist" aria-label="架构视角切换">
+        <button type="button" class="wk-chip active" data-view="all">全景视图</button>
+        <button type="button" class="wk-chip" data-view="manual">1. 人工发起链路</button>
+        <button type="button" class="wk-chip" data-view="auto">2. 定时与事件自动化</button>
+        <button type="button" class="wk-chip" data-view="runtime">3. 运行时隔离边界</button>
+      </div>
+      <button type="button" class="wk-flow-btn on" data-flow="1">
+        <span class="wk-flow-dot"></span><span>流动动效：开</span>
+      </button>
+    </div>
+    <div class="wk-view-banner" id="viewBanner"></div>
+    <div class="wk-svg-stage">
+      <svg class="wk-arch-svg flow-on" viewBox="0 0 1120 456" role="img" aria-label="图 1-1 示例全景交互架构图">
+        <defs>
+          <marker id="m-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge)"/></marker>
+          <marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge-blue)"/></marker>
+          <marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge-teal)"/></marker>
+          <marker id="m-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge-amber)"/></marker>
+        </defs>
+
+        <!-- 分区框：标题全部落在零垂直连线走廊内 -->
+        <rect class="zone-box" x="14" y="14" width="1092" height="110" rx="10"/>
+        <text class="zone-title" x="28" y="34">1. 入口与触发层（手动发起 · 定时调度 · 外部事件）</text>
+
+        <rect class="zone-store" x="14" y="162" width="1092" height="114" rx="10"/>
+        <text class="zone-title" x="1092" y="182" text-anchor="end">2. 协同控制面（任务账本 · 流水线编排 · 运行时派发）</text>
+
+        <rect class="zone-box" x="14" y="314" width="1092" height="126" rx="10"/>
+        <text class="zone-title" x="28" y="334">3. 执行运行时层（云端隔离沙箱 + 本地执行器）</text>
+
+        <!-- 正交连线 + 充足宽度的背景垫底 -->
+        <g class="edge-g" data-views="all manual">
+          <path class="e-blue e-flow" d="M177 110 V192" marker-end="url(#m-blue)"/>
+          <rect class="e-label-bg" x="137" y="132" width="80" height="16" rx="3"/>
+          <text class="e-label-blue" x="177" y="144" text-anchor="middle">建单并指派</text>
+        </g>
+        <g class="edge-g" data-views="all auto">
+          <path class="e-teal e-flow" d="M560 110 V192" marker-end="url(#m-teal)"/>
+          <rect class="e-label-bg" x="520" y="132" width="80" height="16" rx="3"/>
+          <text class="e-label-ok" x="560" y="144" text-anchor="middle">定时触发</text>
+        </g>
+        <g class="edge-g" data-views="all auto">
+          <path class="e-blue-dash e-flow" d="M943 110 V142 H630 V192" marker-end="url(#m-blue)"/>
+          <rect class="e-label-bg" x="736" y="133" width="104" height="16" rx="3"/>
+          <text class="e-label-blue" x="788" y="145" text-anchor="middle">推送事件载荷</text>
+        </g>
+
+        <g class="edge-g" data-views="all manual auto">
+          <path class="e-solid e-flow" d="M415 228 H326" marker-end="url(#m-slate)"/>
+          <text class="e-label" x="370" y="219" text-anchor="middle">创建任务</text>
+        </g>
+        <g class="edge-g" data-views="all manual auto runtime">
+          <path class="e-blue e-flow" d="M705 228 H794" marker-end="url(#m-blue)"/>
+          <text class="e-label-blue" x="750" y="219" text-anchor="middle">调度实例</text>
+        </g>
+
+        <g class="edge-g" data-views="all auto runtime">
+          <path class="e-teal e-flow" d="M890 262 V292 H430 V344" marker-end="url(#m-teal)"/>
+          <rect class="e-label-bg" x="596" y="283" width="132" height="16" rx="3"/>
+          <text class="e-label-ok" x="662" y="295" text-anchor="middle">拉起云端隔离沙箱</text>
+        </g>
+        <g class="edge-g" data-views="all manual runtime">
+          <path class="e-amber e-flow" d="M960 262 V344" marker-end="url(#m-amber)"/>
+          <rect class="e-label-bg" x="900" y="283" width="120" height="16" rx="3"/>
+          <text class="e-label-warn" x="960" y="295" text-anchor="middle">本机执行器认领</text>
+        </g>
+
+        <!-- 节点卡片：严格 ≤3 行短文，细节全部进 Inspector -->
+        <g class="node-g" data-id="n_manual" data-views="all manual">
+          <rect class="n-rect n-accent" x="32" y="46" width="290" height="64" rx="10"/>
+          <text class="nt-main" x="48" y="72">人工新建任务</text>
+          <text class="nt-sub" x="48" y="94">填写目标与验收标准并指派负责人</text>
+        </g>
+        <g class="node-g" data-id="n_cron" data-views="all auto">
+          <rect class="n-rect n-ok" x="415" y="46" width="290" height="64" rx="10"/>
+          <text class="nt-main" x="431" y="72">定时调度（Cron）</text>
+          <text class="nt-sub" x="431" y="94">按固定周期巡检，无变更快速跳过</text>
+        </g>
+        <g class="node-g" data-id="n_webhook" data-views="all auto">
+          <rect class="n-rect n-accent" x="798" y="46" width="290" height="64" rx="10"/>
+          <text class="nt-main" x="814" y="72">事件回调（Webhook）</text>
+          <text class="nt-sub" x="814" y="94">上游仓库 Push / PR 事件实时触发</text>
+        </g>
+
+        <g class="node-g" data-id="n_issue" data-views="all manual auto">
+          <rect class="n-rect n-accent" x="32" y="194" width="290" height="68" rx="10"/>
+          <text class="nt-tag" x="48" y="213">COLLABORATION</text>
+          <text class="nt-main" x="48" y="233">任务单（Issue）</text>
+          <text class="nt-sub" x="48" y="252">状态 · 回传评论 · 执行日志</text>
+        </g>
+        <g class="node-g selected" data-id="n_flow" data-views="all manual auto">
+          <rect class="n-rect n-accent" x="415" y="194" width="290" height="68" rx="10"/>
+          <text class="nt-tag" x="431" y="213">ORCHESTRATOR</text>
+          <text class="nt-main" x="431" y="233">自动化流水线</text>
+          <text class="nt-sub" x="431" y="252">触发器 · 指令模板 · 输出模式</text>
+        </g>
+        <g class="node-g" data-id="n_agent" data-views="all manual auto runtime">
+          <rect class="n-rect n-ok" x="798" y="194" width="290" height="68" rx="10"/>
+          <text class="nt-tag nt-tag-ok" x="814" y="213">INSTANCE</text>
+          <text class="nt-main" x="814" y="233">智能体实例配置</text>
+          <text class="nt-sub" x="814" y="252">绑定运行时 · 密钥与工具权限</text>
+        </g>
+
+        <g class="node-g" data-id="n_cloud" data-views="all auto runtime">
+          <rect class="n-rect n-ok" x="32" y="346" width="492" height="74" rx="10"/>
+          <text class="nt-tag nt-tag-ok" x="48" y="366">CLOUD SANDBOX</text>
+          <text class="nt-main" x="48" y="388">云端临时沙箱（7×24 托管）</text>
+          <text class="nt-sub" x="48" y="408">无持久化盘 · 按需启动与清理 · 适合无人值守流水线</text>
+        </g>
+        <g class="node-g" data-id="n_local" data-views="all manual runtime">
+          <rect class="n-rect n-warn" x="596" y="346" width="492" height="74" rx="10"/>
+          <text class="nt-tag nt-tag-warn" x="612" y="366">LOCAL DAEMON</text>
+          <text class="nt-main" x="612" y="388">本地 / 自托管执行器</text>
+          <text class="nt-sub" x="612" y="408">跑在个人开发机 · 可访问本机环境与自由切换模型</text>
+        </g>
+      </svg>
+    </div>
+    <div class="wk-inspector" id="archInspector" aria-live="polite"></div>
+  </div>
+
+  <!-- 样板 2：横向子闭环图（折返回路标签置于线外 + 底部微提示条） -->
+  <div class="wk-arch-wrap" id="demoSubloop">
+    <div class="wk-arch-toolbar">
+      <div class="wk-chip-group"><span class="wk-pill info">子闭环样板 · 点击任意步骤查看输入、验真与避坑</span></div>
+      <button type="button" class="wk-flow-btn on" data-flow="1">
+        <span class="wk-flow-dot"></span><span>流动动效：开</span>
+      </button>
+    </div>
+    <div class="wk-svg-stage">
+      <svg class="wk-sub-svg flow-on" viewBox="0 0 1120 226" role="img" aria-label="图 1-2 示例子闭环交互图">
+        <defs>
+          <marker id="s-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge-blue)"/></marker>
+          <marker id="s-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L9 5 L0 9 z" fill="var(--svg-edge-amber)"/></marker>
+        </defs>
+        <g class="edge-g"><path class="e-blue e-flow" d="M250 92 H292" marker-end="url(#s-blue)"/></g>
+        <g class="edge-g"><path class="e-blue e-flow" d="M532 92 H574" marker-end="url(#s-blue)"/></g>
+        <g class="edge-g"><path class="e-blue e-flow" d="M814 92 H856" marker-end="url(#s-blue)"/></g>
+        <!-- 折返回路：文字标签置于底线下方 20px，彻底零压线 -->
+        <g class="edge-g">
+          <path class="e-amber e-flow" d="M978 134 V178 H412 V138" marker-end="url(#s-amb)"/>
+          <text class="e-label-warn" x="695" y="200" text-anchor="middle">验收不通过或新事件到达 → 在原任务单续跑闭环</text>
+        </g>
+
+        <g class="sub-node selected" data-tip="<strong>① 触发与上下文封装：</strong>记录固定版本号与触发来源，避免后续执行期间读取到漂移的输入。">
+          <rect class="n-rect n-accent" x="24" y="50" width="226" height="84" rx="10"/>
+          <text class="nt-tag" x="40" y="71">STEP 01</text>
+          <text class="nt-main" x="40" y="93">冻结输入与建单</text>
+          <text class="nt-sub" x="40" y="115">固化上下文与触发来源</text>
+        </g>
+        <g class="sub-node" data-tip="<strong>② 受控执行与门禁校验：</strong>按最小权限隔离工具边界，产出必须过自动化结构与质量门禁。">
+          <rect class="n-rect n-ok" x="296" y="50" width="236" height="84" rx="10"/>
+          <text class="nt-tag nt-tag-ok" x="312" y="71">STEP 02</text>
+          <text class="nt-main" x="312" y="93">沙箱执行与门禁</text>
+          <text class="nt-sub" x="312" y="115">最小权限 · 失败即中止</text>
+        </g>
+        <g class="sub-node" data-tip="<strong>③ 原子回写与状态回读：</strong>写回结果后必须以目标端终态回读作为完成证据，而非仅看退出码。">
+          <rect class="n-rect" x="578" y="50" width="236" height="84" rx="10"/>
+          <text class="nt-tag" x="594" y="71">STEP 03</text>
+          <text class="nt-main" x="594" y="93">原子回写与验活</text>
+          <text class="nt-sub" x="594" y="115">终态回读确认真正生效</text>
+        </g>
+        <g class="sub-node" data-tip="<strong>④ 人工验收与续跑：</strong>阅读结构化评论与执行日志；发现缺口直接在原单追问触发下一轮。">
+          <rect class="n-rect n-warn" x="860" y="50" width="236" height="84" rx="10"/>
+          <text class="nt-tag nt-tag-warn" x="876" y="71">STEP 04</text>
+          <text class="nt-main" x="876" y="93">人工验收与闭环</text>
+          <text class="nt-sub" x="876" y="115">核对产物 · 按需续跑</text>
+        </g>
+      </svg>
+    </div>
+    <div class="wk-sub-tip" id="subTip"><strong>① 触发与上下文封装：</strong>记录固定版本号与触发来源，避免后续执行期间读取到漂移的输入。</div>
+  </div>
+</div>
+
+<script>
+  // 浅 / 暗主题切换演示
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var html = document.documentElement;
+    html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // 样板 1：全景图视角筛选 + 动效开关 + 4 栏 Inspector
+  (function () {
+    var wrap = document.getElementById('demoPanoramic');
+    var svg = wrap.querySelector('.wk-arch-svg');
+    var banner = document.getElementById('viewBanner');
+    var insp = document.getElementById('archInspector');
+
+    var VIEWS = {
+      all: '<strong>全景视图：</strong>控制面只负责任务账本与编排调度，实际代码与模型运行在底层云端沙箱或本地执行器。<strong>点击图中任意节点查看详情。</strong>',
+      manual: '<strong>1. 人工发起链路：</strong>人工新建任务单并指派负责人 → 调度实例派发给本地或云端运行时 → 回传评论与执行日志。',
+      auto: '<strong>2. 定时与事件自动化：</strong>Cron 定时或上游 Webhook 驱动自动化流水线 → 拉起云端临时沙箱执行 → 完成后写回结果。',
+      runtime: '<strong>3. 运行时隔离边界：</strong>区分 7×24 云端无状态沙箱（无人值守）与本地开发机执行器（依赖本机环境与自由选模型）。'
+    };
+
+    var NODES = {
+      n_manual:  { badge: ['入口层', 'info'], title: '人工新建任务', role: '最直接的上手入口，像提工单一样把任务交给智能体。', where: '工作台左侧「新建任务」。', how: '提交后自动进入控制面队列并派发给目标在线实例。', pitfall: '不要只看状态变为已完成，务必检查回传评论与执行日志。' },
+      n_cron:    { badge: ['定时触发', 'ok'], title: '定时调度（Cron）', role: '平台内置定时触发器，无需自建服务器维护 crontab。', where: '自动化详情页「触发器 → 时间表」。', how: '按配置周期定时拉起流水线。', pitfall: '脚本必须幂等且支持无变更秒级跳过，避免空耗额度。' },
+      n_webhook: { badge: ['事件驱动', 'info'], title: '事件回调（Webhook）', role: '接收上游代码仓库或业务系统推送的实时事件。', where: '接收端看自动化页投递历史，发送端看仓库 Webhook 设置。', how: '请求载荷注入本次运行上下文供脚本消费。', pitfall: '排查未触发时需同时核对上游发送记录与接收端投递日志。' },
+      n_issue:   { badge: ['控制面', 'info'], title: '任务单（Issue）', role: '人机协作的统一账本，留存讨论、产物与耗时。', where: '工作区主列表（Issues）。', how: '支持评论追问并在原单续跑。', pitfall: '高频无状态巡检优先选用“仅运行”模式，避免看板刷屏。' },
+      n_flow:    { badge: ['编排中枢', 'info'], title: '自动化流水线', role: '把触发器、指令、绑定实例与输出模式打包成无人值守闭环。', where: '工作台左侧「自动化」。', how: '根据触发事件按既定指令拉起对应智能体。', pitfall: '流水线页通常不含底层自定义工具源码，排障需顺实例往下溯源。' },
+      n_agent:   { badge: ['实例配置', 'ok'], title: '智能体实例配置', role: '决定任务落在哪个运行时以及注入哪些环境变量与工具。', where: '工作台「智能体列表 → 详情与设置」。', how: '区分运行时环境变量（下次运行生效）与应用快照密钥（需重建发布）。', pitfall: '切勿把运行时环境变量与构建快照密钥的生效时机混为一谈。' },
+      n_cloud:   { badge: ['云端托管', 'ok'], title: '云端临时沙箱', role: '7×24 小时随时拉起的隔离容器，跑完即销毁清理。', where: '云端应用控制台查看版本快照与产物目录。', how: '适合定时巡检与团队共享自动化，不依赖个人电脑在线。', pitfall: '无持久化磁盘，状态必须落回外部仓库、数据库或对象存储。' },
+      n_local:   { badge: ['本机算力', 'warn'], title: '本地 / 自托管执行器', role: '将个人开发机或内网机器接入控制面认领任务。', where: '工作台「运行时列表」核对绿色在线状态。', how: '可直接访问本地目录、模拟器并自由切换模型。', pitfall: '电脑合盖休眠即离线，不适合承载全天候值班任务。' }
+    };
+
+    var curView = 'all', curNode = 'n_flow', flowOn = true;
+
+    function renderInsp() {
+      var d = NODES[curNode] || NODES.n_flow;
+      wrap.querySelectorAll('.node-g').forEach(function (n) {
+        n.classList.toggle('selected', n.getAttribute('data-id') === curNode);
+      });
+      insp.innerHTML =
+        '<div class="wk-insp-head"><span class="wk-pill ' + d.badge[1] + '">' + d.badge[0] + '</span><h3>' + d.title + '</h3><p>' + d.role + '</p></div>' +
+        '<div class="wk-insp-col"><h4>在哪看 / 入口</h4><p>' + d.where + '</p></div>' +
+        '<div class="wk-insp-col"><h4>核心机制</h4><p>' + d.how + '</p></div>' +
+        '<div class="wk-insp-col"><h4>常见避坑</h4><p>' + d.pitfall + '</p></div>';
+    }
+
+    function applyView() {
+      wrap.querySelectorAll('[data-view]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-view') === curView);
+      });
+      banner.innerHTML = VIEWS[curView];
+      wrap.querySelectorAll('.node-g, .edge-g').forEach(function (el) {
+        var vs = (el.getAttribute('data-views') || '').split(/\s+/);
+        el.classList.toggle('dimmed', curView !== 'all' && vs.indexOf(curView) < 0);
+      });
+    }
+
+    wrap.querySelectorAll('[data-view]').forEach(function (b) {
+      b.addEventListener('click', function () { curView = b.getAttribute('data-view'); applyView(); });
+    });
+    wrap.querySelectorAll('.node-g').forEach(function (n) {
+      n.addEventListener('click', function () { curNode = n.getAttribute('data-id'); renderInsp(); });
+    });
+    wrap.querySelector('[data-flow]').addEventListener('click', function () {
+      flowOn = !flowOn;
+      svg.classList.toggle('flow-on', flowOn);
+      this.classList.toggle('on', flowOn);
+      this.innerHTML = '<span class="wk-flow-dot"></span><span>流动动效：' + (flowOn ? '开' : '关') + '</span>';
+    });
+
+    applyView();
+    renderInsp();
+  })();
+
+  // 样板 2：子闭环点击更新底部微提示条
+  (function () {
+    var wrap = document.getElementById('demoSubloop');
+    var svg = wrap.querySelector('.wk-sub-svg');
+    var tip = document.getElementById('subTip');
+    var flowOn = true;
+    wrap.querySelectorAll('.sub-node').forEach(function (n) {
+      n.addEventListener('click', function () {
+        wrap.querySelectorAll('.sub-node').forEach(function (x) { x.classList.toggle('selected', x === n); });
+        tip.innerHTML = n.getAttribute('data-tip');
+      });
+    });
+    wrap.querySelector('[data-flow]').addEventListener('click', function () {
+      flowOn = !flowOn;
+      svg.classList.toggle('flow-on', flowOn);
+      this.classList.toggle('on', flowOn);
+      this.innerHTML = '<span class="wk-flow-dot"></span><span>流动动效：' + (flowOn ? '开' : '关') + '</span>';
+    });
+  })();
+</script>
+</body>
+</html>
