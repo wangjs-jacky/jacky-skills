@@ -73,10 +73,10 @@ j-skills install release-ops -g --env claude-code,codex
 | [existing-ui-design](./skills/existing-ui-design) | [grilling](./skills/grilling) | [happy-app-experience](./skills/happy-app-experience) |
 | [happy-visual-workflow](./skills/happy-visual-workflow) | [material-to-podcast](./skills/material-to-podcast) | [media-consensus-research](./skills/media-consensus-research) |
 | [mobile-app-interaction-reviewer](./skills/mobile-app-interaction-reviewer) | [motion-video-studio](./skills/motion-video-studio) | [pc-web-interaction-reviewer](./skills/pc-web-interaction-reviewer) |
-| [photo-to-styled-motion](./skills/photo-to-styled-motion) | [readme-craft](./skills/readme-craft) | [show-me](./skills/show-me) |
-| [skill-usage-audit](./skills/skill-usage-audit) | [static-publish](./skills/static-publish) | [story-ui](./skills/story-ui) |
-| [teach-me](./skills/teach-me) | [topic-debate](./skills/topic-debate) | [video-frame-analysis](./skills/video-frame-analysis) |
-| [video-to-cards](./skills/video-to-cards) | [web-e2e](./skills/web-e2e) | |
+| [photo-to-styled-motion](./skills/photo-to-styled-motion) | [readme-craft](./skills/readme-craft) | [reframe](./skills/reframe) |
+| [show-me](./skills/show-me) | [skill-usage-audit](./skills/skill-usage-audit) | [static-publish](./skills/static-publish) |
+| [story-ui](./skills/story-ui) | [teach-me](./skills/teach-me) | [topic-debate](./skills/topic-debate) |
+| [video-frame-analysis](./skills/video-frame-analysis) | [video-to-cards](./skills/video-to-cards) | [web-e2e](./skills/web-e2e) |
 
 [image-ops](./skills/image-ops) 也是独立 Skill。Claude Code 的 image-effects 插件通过软链接加载同一份源码。
 

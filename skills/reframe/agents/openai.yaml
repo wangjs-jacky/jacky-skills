@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reframe · 抽象概念激活"
+  short_description: "把模糊口语翻译成高共识专业抽象词，激活强模型的高阶能力，并自沉淀个人品味词库"
+  default_prompt: "用 $reframe 把这段口语感受翻译成精准的专业抽象词。"
