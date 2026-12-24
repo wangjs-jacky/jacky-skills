@@ -8,7 +8,7 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
 </role>
 
 <purpose>
-当用户想「在远端机器开发、本地机器跑」时，建立并驱动一条可靠的 git 同步链路：首次把两端环境探测、配通、对齐；之后每次一键完成「远端提交 → 推送 → 本地拉取 → 本地运行」。所有机器相关的具体值（host、路径、代理、分支、运行命令）都参数化，不写死在本 skill 里——本机已跑通的真实环境沉淀到 gitignored 的 `experience.local.md`，本 skill 可分享给任何人。
+当用户想「在远端机器开发、本地机器跑」时，建立并驱动一条可靠的 git 同步链路：首次把两端环境探测、配通、对齐；之后每次一键完成「远端提交 → 推送 → 本地拉取 → 本地运行」。所有机器相关的具体值（host、路径、代理、分支、运行命令）都参数化，不写死在本 skill 里——本机已跑通的真实环境沉淀到 gitignored 的 `local/config.md`，本 skill 可分享给任何人。
 </purpose>
 
 <trigger>
@@ -32,7 +32,7 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
     <trigger>远端开发、远端改代码本地运行、remote dev sync、用远端算力开发、本地拉远端代码跑</trigger>
     <requires>Bash(ssh/git), Read, Write, Edit, AskUserQuestion</requires>
     <constraints>
-      <constraint>本 skill（SKILL.md）严禁出现任何真实的 host/IP、绝对路径、用户名、仓库名、分支名、代理端口、token —— 一律用 $VAR 或 &lt;占位符&gt;，真实值只存 experience.local.md（gitignored）</constraint>
+      <constraint>本 skill（SKILL.md）严禁出现任何真实的 host/IP、绝对路径、用户名、仓库名、分支名、代理端口、token —— 一律用 $VAR 或 &lt;占位符&gt;，真实值只存 local/config.md（gitignored）</constraint>
       <constraint>每个外部依赖（ssh、git、远端仓库、代理、运行命令）都必须先探测、缺失给降级，不假设作者本机环境</constraint>
       <constraint>YOLO 模式下安全门（yolo:safety-gates）仍需人工确认</constraint>
       <constraint>绝不自动 force push、绝不自动 reset --hard、绝不向受保护分支自动 push</constraint>
@@ -43,16 +43,16 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
   <gsd:goal>建立并驱动「远端改、本地拉、本地跑」的 git 同步链路，首次配置 + 日常同步全自动，关键风险点人工确认</gsd:goal>
 
   <gsd:phase name="load-config" order="1">
-    <gsd:step>读取本机 experience.local.md，有配置→直接进入 sync，无→进入 setup</gsd:step>
+    <gsd:step>读取本机 local/config.md，有配置→直接进入 sync，无→进入 setup</gsd:step>
   </gsd:phase>
   <gsd:phase name="setup" order="2" condition="无本机配置 或 --setup">
-    <gsd:step>探测两端（ssh/git/仓库/分支/remote）、探测网络与代理、配通、fast-forward 对齐三端、探测运行命令、写入 experience.local.md</gsd:step>
+    <gsd:step>探测两端（ssh/git/仓库/分支/remote）、探测网络与代理、配通、fast-forward 对齐三端、探测运行命令、写入 local/config.md</gsd:step>
   </gsd:phase>
   <gsd:phase name="sync" order="3">
     <gsd:step>远端 commit→push→本地 pull→本地 run，一气呵成，仅安全门阻塞</gsd:step>
   </gsd:phase>
   <gsd:phase name="sediment" order="4">
-    <gsd:step>过程中发现新模式/踩坑，写回 experience.local.md 的「有效/失败模式」表</gsd:step>
+    <gsd:step>过程中发现新模式/踩坑，写回 local/records/ 的对应主题记录并同步 local/index.md 导航</gsd:step>
   </gsd:phase>
 </gsd:workflow>
 
@@ -60,7 +60,7 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
 
 # Remote Dev Sync — 远端开发 / 本地运行
 
-> 一句话：在强机器（远端）改代码，弱机器（本地）`git pull` 后运行，git 做中转。本机的具体环境沉淀在 `experience.local.md`，本文件保持通用可分享。
+> 一句话：在强机器（远端）改代码，弱机器（本地）`git pull` 后运行，git 做中转。本机的具体环境沉淀在 `local/config.md`，本文件保持通用可分享。
 
 ## 一、模型与角色
 
@@ -76,7 +76,7 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
   - `github`：两端都 push/pull 同一个远程（如 fork 的 `origin`）。需要两端都能访问该 git 远程（可能要代理）。
   - `p2p`：本地直接把远端机器当 git remote（走内网/SSH），不经任何托管平台。远端连不上 GitHub 时这是最省事的兜底。
 
-## 二、参数（全部来自 experience.local.md / 探测 / 询问，永不写死）
+## 二、参数（全部来自 local/config.md / 探测 / 询问，永不写死）
 
 | 变量 | 含义 | 缺失时如何获得 |
 |------|------|---------------|
@@ -89,15 +89,13 @@ description: "在算力更强的远端机器改代码、本地机器 git pull �
 | `$PROXY` | 远端访问 git 远程所需代理 URL（可选） | 探测远端代理进程/端口 |
 | `$RUN_CMD` | 本地运行命令 | 探测 package.json/Makefile/询问 |
 
-> **隐私边界**：以上变量的*真实值*只允许出现在 `experience.local.md`（gitignored）。本 SKILL.md 及任何会进 git 的产物里只能出现变量名或占位符。
+> **隐私边界**：以上变量的*真实值*只允许出现在 `local/config.md`（gitignored）。本 SKILL.md 及任何会进 git 的产物里只能出现变量名或占位符。
 
 ## 三、Phase 1 — 加载本机配置
 
-```bash
-EXP="$(dirname "$0")/experience.local.md"   # 与 SKILL.md 同目录
-```
+先从当前技能目录或安装注册表定位本 Skill 的实际目录；已有 `local/index.md` 时，只进入当前主机与项目对应的配置。单实例配置默认在 `local/config.md`，多实例沿索引使用已有分文件，不依赖 shell 的 `$0` 推断 Skill 路径。
 
-- `experience.local.md` 存在 → 从中读出全部 `$VAR`，**跳到 Phase 3（sync）**。
+- `local/config.md` 存在 → 从中读出全部 `$VAR`，**跳到 Phase 3（sync）**。
 - 不存在，或用户带了 `--setup` → 进入 Phase 2。
 
 ## 四、Phase 2 — 首次配置（setup）
@@ -174,9 +172,9 @@ node -e "const s=require('$LOCAL_REPO/package.json').scripts||{};Object.keys(s).
 - 探到候选 → 让用户挑「运行入口」（如 `pnpm dev` / `pnpm cli`），存为 `$RUN_CMD`。
 - 🛑 **安全门**：候选命令疑似部署/迁移/发布（`deploy`/`release`/`migrate`/`publish`）时确认，别误跑。
 
-### 2.6 写入 experience.local.md
+### 2.6 写入 local/config.md
 
-把上面解析出的真实值写入 `experience.local.md`（结构见第六节），并 `chmod 600`。完成后 setup 结束。
+把上面解析出的真实值写入 `local/config.md`（结构见第六节），并 `chmod 600`。需要导航时更新 `local/index.md` 的配置入口，不在索引复制配置值。完成后 setup 结束。
 
 ## 五、Phase 3 — 日常同步循环（sync · YOLO 一气呵成）
 
@@ -195,14 +193,14 @@ cd "$LOCAL_REPO" && $RUN_CMD
 - ③ 若 `--ff-only` 失败（本地也有改动 → 分叉）→ 🛑 安全门，停下交给用户。
 - commit message：用户没给就用简短祈使句概括远端 `git diff --stat`，不要写空消息。
 
-## 六、experience.local.md —— 本机沉淀（gitignored，可写真实值）
+## 六、本机配置与经验（gitignored）
 
-仿 web-search 的两层分离：本文件装私货，**不进 git、不分享**。由本 skill 自动维护，只写验证过的事实。模板：
+`local/config.md` 只保存当前主机与项目的有效配置，**不进 git、不分享**。连接经验与失败模式另写 `local/records/<topic>.md`，由 `local/index.md` 按主机或项目导航；索引不承担配置或全量日志。首次确需保存时才创建文件。配置模板：
 
 ```markdown
 setup-completed: <ISO8601>
 
-# Remote Dev Sync 本机配置与经验
+# Remote Dev Sync 本机配置
 > 此文件由 LLM 自动维护，已被 .gitignore 忽略，不分享。只写经过验证的事实。
 
 ## 本机环境（已跑通）
@@ -217,13 +215,6 @@ setup-completed: <ISO8601>
 | PROXY | <代理 URL 或 无> |
 | RUN_CMD | <运行命令> |
 
-## 有效模式
-| 结论 | 日期 | 场景 |
-|------|------|------|
-
-## 失败模式
-| 陷阱 | 日期 | 正确做法 |
-|------|------|---------|
 ```
 
 ## 七、常见陷阱（通用，可分享）
@@ -239,4 +230,4 @@ setup-completed: <ISO8601>
 ## 八、自检 / 维护规则（写回本 skill，不写个人记忆）
 
 - 本 skill 位于分享仓库，行为偏差请改 SKILL.md 本身，**不要**写进个人 auto-memory。
-- 任何真实环境值只进 `experience.local.md`；改 SKILL.md 时 grep 自查无 `/Users/`、IP、端口、token。
+- 真实配置值只进 ignored `local/config.md` 或索引所指的实例配置；经验只进对应 `local/records/`，不保存秘密。改 SKILL.md 时 grep 自查无 `/Users/`、IP、端口、token。

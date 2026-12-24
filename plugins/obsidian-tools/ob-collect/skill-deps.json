@@ -1,9 +1,9 @@
 {
   "dependencies": {
-    "audio-to-subtitle": {
+    "model-ops": {
       "source": "local",
       "installMode": "offline",
-      "localPath": "../../video-processing/skills/audio-to-subtitle/"
+      "localPath": "../../../harness/model-ops/"
     }
   }
 }

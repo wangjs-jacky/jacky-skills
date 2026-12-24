@@ -21,10 +21,10 @@ URL 输入：
   1. OpenCLI 获取元信息（video/episode）
   2. OpenCLI 获取字幕（subtitle/transcript）
   3. 有字幕？→ YES → 写入 raw/ → 编译 wiki/
-               → NO → OpenCLI download → A2S ASR 转录 → 写入 raw/ → 编译 wiki/
+               → NO → OpenCLI download → Model OPS / Whisper 转录 → 写入 raw/ → 编译 wiki/
 
 本地音视频文件：
-  A2S ASR 转录 → 写入 raw/ → 编译 wiki/
+  Model OPS / Whisper 转录 → 写入 raw/ → 编译 wiki/
 ```
 
 ### 平台能力矩阵
@@ -58,18 +58,18 @@ opencli browser <session> close   # 释放 tab lease
 
 ### ASR 回退流程
 
-当视频无字幕时（或上一步刚下到 mp4），使用 audio-to-subtitle 进行 ASR 转录：
+当视频无字幕时（或上一步刚下到 mp4），使用 Model OPS 的 Whisper 转写操作：
 
 1. `opencli <site> download <url> -o /tmp/collect-download/` 下载视频（无 download 子命令的平台改用上方 browser 兜底）
 2. `ffmpeg -i /tmp/collect-download/video.mp4 -vn -acodec pcm_s16le -ar 16000 -ac 1 /tmp/collect-download/audio.wav` 提取音频
-3. `python3 {A2S_DIR}/scripts/transcribe.py /tmp/collect-download/audio.wav --engine local -m large-v3-turbo -f srt -o /tmp/collect-download/ --yolo` ASR 转录
+3. `bash "{MODEL_OPS_DIR}/scripts/run.sh" whisper /tmp/collect-download/audio.wav -m large-v3-turbo -f srt -o /tmp/collect-download/` ASR 转录
 4. 校验 SRT 非空且含时间范围，将其移动到 `raw/videos/{作者名}/captions/{video_id}.srt`；再写入同目录 `{video_id}.meta.json`，记录来源、语言、引擎、模型、生成时间与段数
 5. 读取字幕生成时间轴摘记，继续正常 raw/ → wiki/ 流程；raw 笔记 frontmatter 写入 `caption_file`、`caption_status: archived` 与 `caption_source: asr`
 6. 清理临时文件：`rm -rf /tmp/collect-download/`（只清理临时视频、音频和中间字幕，不清理已归档字幕）
 
 > **超时设置**：OpenCLI download 命令设置超时 `OPENCLI_BROWSER_COMMAND_TIMEOUT=120000`（120s）
 >
-> **⚠️ ASR 模型已缓存却报 `ProxyError: 502 Bad Gateway`**：本机沙箱会注入 `HTTP_PROXY/HTTPS_PROXY`，MLX-Whisper 启动时联网校验 HuggingFace 被代理拦截。模型已在 `~/.cache/huggingface/hub/` 时直接走离线：在 transcribe.py 命令前加 `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`。
+> **模型缓存与环境**：先用 Model OPS 的 `whisper --doctor` 和 `--list-models` 核对运行环境；完整缓存直接以本地路径加载，不为版本检查访问模型站点。原片抽查仍要保留，不能用 SRT 非空代替内容准确性验证。
 >
 > **配图**：讲解类视频（思维导图/案例 K 线）建议 `ffmpeg -ss <时间点> -i video.mp4 -frames:v 1 frame.jpg` 抽关键帧，存就近 attachments 并配 OCR callout，删视频前先抽完。
 

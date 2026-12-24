@@ -10,7 +10,7 @@
 | 类比 | 长期记忆变厚 | 长出新器官 |
 | 风险 | 低 | 高（可能改坏现有能力） |
 | 触发 | **默认自动** | **重复摩擦达阈值 + 护栏** |
-| 例子 | web-search 的 experience.local.md 站点沉淀 | agent-browser 加 upload_files 能力 |
+| 例子 | web-search-ops 的 local/ 站点记录，由 local/index.md 定向导航 | agent-browser 加 upload_files 能力 |
 
 **一句话：8a 是"记得更多"，8b 是"会得更多"。** 二者绝不能用同一套流程。
 

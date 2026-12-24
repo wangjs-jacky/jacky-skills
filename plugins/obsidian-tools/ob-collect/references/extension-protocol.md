@@ -24,7 +24,7 @@
 - 一次性临时归档（≤ 2 次出现的内容模式）
 - 未经验证的猜测
 - 可在现有目录消化的内容
-- 与 web-search 路由相关的经验（应该写到 web-search 的 experience.local.md）
+- 与 web-search 路由相关的经验（应该写到主 `web-search-ops` 对应站点或操作的 ignored `local/` 记录，由其 `local/index.md` 导航）
 
 ### collect-experience.md 模板
 

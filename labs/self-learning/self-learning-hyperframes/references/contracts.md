@@ -485,7 +485,7 @@ R2 使用同一形状，但 `round` 为 `r2`、`reviewed_render_path` 与 `revie
 
 - 不提交教程原视频、完整转录、cookies、私人照片、私人候选缩略图或真实本地绝对路径。
 - 公开文档只保存脱敏 source ID、实际媒体 hash、必要时间码、方法摘要、逻辑素材名和裁剪说明。
-- 本机路径、代理、照片根和动态工具状态只写 `experience.local.md` 或 `runtime.local.json`。
+- 本机路径、代理、照片根和动态工具状态只写 ignored `local/` 对应配置、记录或 `runtime.local.json`；根索引仅导航，不保存完整配置与日志。
 - 提交前精确暂存目标文件，再运行：
 
 ```bash

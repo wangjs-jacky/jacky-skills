@@ -20,7 +20,7 @@ description: "Codex 环境配置兼容入口：安装升级、环境迁移、运
 | 技能安装同步与发现 | skills / install-sync、diagnose-discovery |
 | 认证、代理、Responses WebSocket | connectivity 下对应诊断操作 |
 
-3. 本机旧记录已迁移时，`experience.local.md` 仅提供新源与历史入口；其他安装若仍保留旧文件，将其视为带日期的历史，不先把整份记录当成当前配置。
+3. 本机映射从主 `codex-ops` 的 `local/index.md` 按需进入；本入口自身的 `local/index.md` 仅用于迁移来源追溯。其他安装若仍有旧记录，先核对其当前归属，只按问题读取相关历史，不把整份记录当成当前配置。
 4. 完成、失败或中断后按 Codex OPS 写回唯一归属；当前规则、版本和设备身份优先于旧记录。
 
 ## 安装与依赖缺失

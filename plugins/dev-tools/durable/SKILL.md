@@ -20,7 +20,7 @@ description: "将复杂、耗时、适合无人值守的任务先塑形为可执
 
 ## 进入路线
 
-开始塑形、判断 POC、保存 Todo 或准备交付链路前，完整阅读 [`references/shaping.md`](references/shaping.md)。如果存在 `experience.local.md`，只读取与当前任务相关的已验证环境事实、POC 结论和长期偏好；环境或前提未实质变化时不要重复验证。
+开始塑形、判断 POC、保存 Todo 或准备交付链路前，完整阅读 [`references/shaping.md`](references/shaping.md)。本机经验从所属 Skill 的 `local/index.md` 定向进入当前任务相关的环境事实、POC 结论和长期偏好记录；没有入口时按当前现场工作，不扫描全部历史。环境或前提未实质变化时不要重复验证。
 
 ### 1. 塑形
 
@@ -79,7 +79,7 @@ description: "将复杂、耗时、适合无人值守的任务先塑形为可执
 候选满足对应门槛后，继续自动进化：
 
 1. 先在目标 Skill 的现有规则和经验中查重、查冲突。
-2. 环境事实、已验证 POC 和明确的个人长期偏好写入对应 `experience.local.md`。
+2. 环境事实、已验证 POC 和明确的个人长期偏好写入所属 Skill 的 ignored `local/` 对应记录，并更新就近 `local/index.md` 的导航；索引不保存完整事实或调用日志。
 3. 可复现、可分享的规则写入对应 `SKILL.md` 或一层 reference，不写入个人自动记忆。
 4. 用户指出 Reviewer 漏检时，从冷启动重新评审，并证明 Reviewer 能独立发现该问题。
 5. 修改后运行原场景或等价盲测与回归；通过才自动保留，失败则恢复修改前版本。

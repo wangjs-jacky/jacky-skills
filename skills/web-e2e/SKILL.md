@@ -16,17 +16,9 @@ description: "维护和复用 Web 应用的 Playwright E2E 实战经验。用于
 
 ## 先读取经验
 
-每次使用时，先完整读取同目录的 `experience.local.md`，再查看目标项目当前源码和运行态。
+从当前技能目录或安装注册表定位本 Skill 的实际目录，再按 `local/index.md → local/maps/<topic>.md → 命中的记录` 读取当前项目与 Case 的经验，然后查看目标项目当前源码和运行态。
 
-```bash
-SKILL_NAME="web-e2e"
-DIR="${CLAUDE_SKILL_DIR:-}"
-[ -z "$DIR" ] && DIR="$(dirname "$(find "$HOME/.codex" "$HOME/.claude" -name SKILL.md -path "*/$SKILL_NAME/*" 2>/dev/null | head -1)")"
-[ -z "$DIR" ] && DIR="$HOME/.codex/skills/$SKILL_NAME"
-EXP="$DIR/experience.local.md"
-
-[ -f "$EXP" ] && sed -n '1,360p' "$EXP" || echo "尚无本地经验；本次完成后创建"
-```
+首次决策最多读取 **1 个根索引、1 个作用域 map 和 1–3 条记录**，正文合计不超过 **32 KiB**。索引不存在或没有命中时直接按当前现场工作；确需更多证据时再定向展开，不递归读取整个 `local/`。迁移归档只供必要追溯，不进入默认读取链。
 
 读取时优先寻找：
 
@@ -78,7 +70,7 @@ E2E 的价值是提供机器可执行的验收终点。是否进入 Durable、Do
 
 ## 解决问题后立即写回
 
-每次执行结束后检查 `experience.local.md` 是否需要更新。以下内容值得沉淀：
+每次执行结束后检查命中的 `local/` 记录及作用域 map 是否需要更新。以下内容值得沉淀：
 
 - 下次仍可能遇到的现象；
 - 已确认的根因，而不只是猜测；
@@ -103,7 +95,7 @@ E2E 的价值是提供机器可执行的验收终点。是否进入 Durable、Do
 - 已有解法再次成功：更新最近验证日期和证据。
 - 已有解法失效：先标记失效范围，再写入新根因和新解法。
 - 同一经验跨多个项目成立：提炼为本文件中的通用原则。
-- 只与某个项目、机器或账号有关：留在 `experience.local.md`。
+- 只与某个项目、机器或账号有关：留在 ignored `local/` 的对应记录，通过作用域 map 导航；根索引不复制正文。
 - 自动化 Case 已把坑永久消除：将经验压缩为“由哪个测试或脚本保护”，避免保留过时排障步骤。
 
 每次写回都要让下一位 Agent 更快抵达结果，而不是让经验文件变得更长。

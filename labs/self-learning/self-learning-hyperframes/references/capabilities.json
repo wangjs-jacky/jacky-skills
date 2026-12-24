@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "registry_version": "1.0.0",
+  "registry_version": "1.0.1",
   "registry_kind": "stable_capability_slots",
   "runtime_state_destination": "runtime-capabilities.json",
   "policy": {
@@ -23,24 +23,40 @@
           "priority": 10,
           "probe": {
             "kind": "local_command",
-            "argv": ["sh", "-lc", "command -v node >/dev/null && node --version"],
-            "success_exit_codes": [0],
+            "argv": [
+              "sh",
+              "-lc",
+              "command -v node >/dev/null && node --version"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "record_missing_and_continue",
-          "outputs": ["node_version"]
+          "outputs": [
+            "node_version"
+          ]
         },
         {
           "id": "local_hyperframes_binary",
           "priority": 20,
           "probe": {
             "kind": "local_command",
-            "argv": ["sh", "-lc", "if command -v hyperframes >/dev/null; then hyperframes --version; elif test -x ./node_modules/.bin/hyperframes; then ./node_modules/.bin/hyperframes --version; else exit 1; fi"],
-            "success_exit_codes": [0],
+            "argv": [
+              "sh",
+              "-lc",
+              "if command -v hyperframes >/dev/null; then hyperframes --version; elif test -x ./node_modules/.bin/hyperframes; then ./node_modules/.bin/hyperframes --version; else exit 1; fi"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "record_missing_and_continue",
-          "outputs": ["hyperframes_version"]
+          "outputs": [
+            "hyperframes_version"
+          ]
         }
       ],
       "fallback": "Record the missing local runtime. Installation or pinned package execution is a build action, never a probe, and follows the user's authorization boundary."
@@ -54,24 +70,38 @@
           "priority": 10,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["video-to-text"],
+            "names": [
+              "video-to-text"
+            ],
             "side_effect_free": true
           },
           "fallback": "continue_to_next_candidate",
-          "inputs": ["authorized_public_video_url"],
-          "outputs": ["local_media", "source_metadata"]
+          "inputs": [
+            "authorized_public_video_url"
+          ],
+          "outputs": [
+            "local_media",
+            "source_metadata"
+          ]
         },
         {
           "id": "general_video",
           "priority": 20,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["general-video"],
+            "names": [
+              "general-video"
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["authorized_public_video_url"],
-          "outputs": ["local_media", "source_metadata"]
+          "inputs": [
+            "authorized_public_video_url"
+          ],
+          "outputs": [
+            "local_media",
+            "source_metadata"
+          ]
         }
       ],
       "fallback": "Ask for a local authorized media file only when no installed ingestion capability can read the URL."
@@ -85,13 +115,25 @@
           "priority": 10,
           "probe": {
             "kind": "local_command",
-            "argv": ["sh", "-lc", "command -v ffprobe >/dev/null && ffprobe -version"],
-            "success_exit_codes": [0],
+            "argv": [
+              "sh",
+              "-lc",
+              "command -v ffprobe >/dev/null && ffprobe -version"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["local_media"],
-          "outputs": ["duration", "streams", "actual_media_sha256"]
+          "inputs": [
+            "local_media"
+          ],
+          "outputs": [
+            "duration",
+            "streams",
+            "actual_media_sha256"
+          ]
         }
       ],
       "fallback": "Stop as blocked because media identity and stream metadata are must-pass evidence."
@@ -105,25 +147,42 @@
           "priority": 10,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["video-processing:audio-to-subtitle", "audio-to-subtitle"],
+            "names": [
+              "model-ops"
+            ],
             "side_effect_free": true
           },
           "fallback": "continue_to_next_candidate",
-          "inputs": ["local_media"],
-          "outputs": ["timestamped_transcript"]
+          "inputs": [
+            "local_media"
+          ],
+          "outputs": [
+            "timestamped_transcript"
+          ]
         },
         {
           "id": "mlx_whisper_module",
           "priority": 20,
           "probe": {
             "kind": "local_command",
-            "argv": ["python", "-B", "-c", "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('mlx_whisper') else 1)"],
-            "success_exit_codes": [0],
+            "argv": [
+              "python",
+              "-B",
+              "-c",
+              "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('mlx_whisper') else 1)"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["local_audio"],
-          "outputs": ["timestamped_transcript"]
+          "inputs": [
+            "local_audio"
+          ],
+          "outputs": [
+            "timestamped_transcript"
+          ]
         }
       ],
       "fallback": "Use another installed local ASR after an explicit runtime probe; never send private media to an undeclared remote service."
@@ -141,8 +200,13 @@
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["timestamped_transcript", "screen_code_evidence"],
-          "outputs": ["method-spec.json"]
+          "inputs": [
+            "timestamped_transcript",
+            "screen_code_evidence"
+          ],
+          "outputs": [
+            "method-spec.json"
+          ]
         }
       ],
       "fallback": "Stop as blocked if claims cannot be tied to source ID, media hash, time range, cue, and real frame/code evidence."
@@ -156,25 +220,46 @@
           "priority": 10,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["dev-tools:animate-prompt", "animate-prompt"],
+            "names": [
+              "dev-tools:animate-prompt",
+              "animate-prompt"
+            ],
             "side_effect_free": true
           },
           "fallback": "continue_to_next_candidate",
-          "inputs": ["local_media"],
-          "outputs": ["coarse_frames", "dense_transition_frames", "motion-spec.json"]
+          "inputs": [
+            "local_media"
+          ],
+          "outputs": [
+            "coarse_frames",
+            "dense_transition_frames",
+            "motion-spec.json"
+          ]
         },
         {
           "id": "ffmpeg_frame_sampling",
           "priority": 20,
           "probe": {
             "kind": "local_command",
-            "argv": ["sh", "-lc", "command -v ffmpeg >/dev/null && ffmpeg -version"],
-            "success_exit_codes": [0],
+            "argv": [
+              "sh",
+              "-lc",
+              "command -v ffmpeg >/dev/null && ffmpeg -version"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["local_media", "time_ranges"],
-          "outputs": ["frames", "contact_sheets"]
+          "inputs": [
+            "local_media",
+            "time_ranges"
+          ],
+          "outputs": [
+            "frames",
+            "contact_sheets"
+          ]
         }
       ],
       "fallback": "Use FFmpeg coarse-to-dense sampling and inspect the actual images; never infer motion from transcript alone."
@@ -188,12 +273,20 @@
           "priority": 10,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["media-use"],
+            "names": [
+              "media-use"
+            ],
             "side_effect_free": true
           },
           "fallback": "continue_to_next_candidate",
-          "inputs": ["composition_requirements", "authorized_assets"],
-          "outputs": ["asset_ledger", "logical_asset_map"]
+          "inputs": [
+            "composition_requirements",
+            "authorized_assets"
+          ],
+          "outputs": [
+            "asset_ledger",
+            "logical_asset_map"
+          ]
         },
         {
           "id": "original_fixture_only",
@@ -204,8 +297,12 @@
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["composition_requirements"],
-          "outputs": ["logical_asset_map"]
+          "inputs": [
+            "composition_requirements"
+          ],
+          "outputs": [
+            "logical_asset_map"
+          ]
         }
       ],
       "fallback": "Stop if neither authorized assets nor original fixtures can satisfy a clean-checkout render."
@@ -219,13 +316,26 @@
           "priority": 10,
           "probe": {
             "kind": "skill_catalog",
-            "names": ["hyperframes", "hyperframes-core", "hyperframes-creative", "hyperframes-animation", "hyperframes-cli"],
+            "names": [
+              "hyperframes",
+              "hyperframes-core",
+              "hyperframes-creative",
+              "hyperframes-animation",
+              "hyperframes-cli"
+            ],
             "minimum_matches": 1,
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["method_spec", "motion_spec", "demo_scope"],
-          "outputs": ["selected_hyperframes_skills", "composition_source"]
+          "inputs": [
+            "method_spec",
+            "motion_spec",
+            "demo_scope"
+          ],
+          "outputs": [
+            "selected_hyperframes_skills",
+            "composition_source"
+          ]
         }
       ],
       "fallback": "Stop before build and report the missing workflow; do not download packages merely to probe or synthesize an incompatible renderer."
@@ -239,12 +349,22 @@
           "priority": 10,
           "probe": {
             "kind": "local_binary_resolver",
-            "names": ["hyperframes", "./node_modules/.bin/hyperframes"],
+            "names": [
+              "hyperframes",
+              "./node_modules/.bin/hyperframes"
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["composition_source"],
-          "outputs": ["test_result", "lint_result", "validate_result", "inspect_result"]
+          "inputs": [
+            "composition_source"
+          ],
+          "outputs": [
+            "test_result",
+            "lint_result",
+            "validate_result",
+            "inspect_result"
+          ]
         }
       ],
       "fallback": "Stop before subjective review until project tests, lint, validate, and inspect are green."
@@ -258,12 +378,21 @@
           "priority": 10,
           "probe": {
             "kind": "local_binary_resolver",
-            "names": ["hyperframes", "./node_modules/.bin/hyperframes"],
+            "names": [
+              "hyperframes",
+              "./node_modules/.bin/hyperframes"
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["composition_source", "render_settings"],
-          "outputs": ["mp4", "render_sha256"]
+          "inputs": [
+            "composition_source",
+            "render_settings"
+          ],
+          "outputs": [
+            "mp4",
+            "render_sha256"
+          ]
         }
       ],
       "fallback": "Stop as blocked; screenshots cannot replace the required full MP4."
@@ -277,13 +406,26 @@
           "priority": 10,
           "probe": {
             "kind": "local_command",
-            "argv": ["sh", "-lc", "command -v ffmpeg >/dev/null && ffmpeg -version"],
-            "success_exit_codes": [0],
+            "argv": [
+              "sh",
+              "-lc",
+              "command -v ffmpeg >/dev/null && ffmpeg -version"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["mp4"],
-          "outputs": ["full_decode", "framemd5", "six_fps_watch_sheets", "dense_transition_strips"]
+          "inputs": [
+            "mp4"
+          ],
+          "outputs": [
+            "full_decode",
+            "framemd5",
+            "six_fps_watch_sheets",
+            "dense_transition_strips"
+          ]
         }
       ],
       "fallback": "Stop as blocked; sparse snapshots alone do not satisfy continuous review."
@@ -297,13 +439,24 @@
           "priority": 10,
           "probe": {
             "kind": "local_command",
-            "argv": ["python", "scripts/audit_staged.py", "--help"],
-            "success_exit_codes": [0],
+            "argv": [
+              "python",
+              "scripts/audit_staged.py",
+              "--help"
+            ],
+            "success_exit_codes": [
+              0
+            ],
             "side_effect_free": true
           },
           "fallback": "use_capability_fallback",
-          "inputs": ["explicit_pathspecs", "nonempty_git_index"],
-          "outputs": ["audit_json"]
+          "inputs": [
+            "explicit_pathspecs",
+            "nonempty_git_index"
+          ],
+          "outputs": [
+            "audit_json"
+          ]
         }
       ],
       "fallback": "Do not commit until the bundled staged-files audit runs against the actual explicit target set."

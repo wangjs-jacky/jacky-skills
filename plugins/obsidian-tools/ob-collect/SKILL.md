@@ -34,7 +34,7 @@ description: "Obsidian 万物采集器。委托 web-search 路由层获取内容
     <dep name="web-search" source="local" skillName="web-search" required="true" />
     <dep name="ob-router" source="local" skillName="ob-router" required="true" />
     <dep name="ob-compile" source="local" skillName="ob-compile" required="true" />
-    <dep name="audio-to-subtitle" source="plugin" pluginName="video-processing" skillName="audio-to-subtitle" required="false" />
+    <dep name="model-ops" source="local" skillName="model-ops" required="false" />
   </gsd:deps>
   <gsd:goal>将来源采集到 raw/ 编译到 wiki/{theme}/。</gsd:goal>
   <gsd:phase>**委托 ob-router skill** 解析当前激活仓库路径（硬委托，不自行读取文件），识别输入类型和来源平台。</gsd:phase>
@@ -140,7 +140,7 @@ web-search 负责"怎么拿"，ob-collect 负责"放哪儿"。raw/ 归档目录�
 >
 > **作者名缺失时**：用平台账号名或频道名；仍无法确定时用 `raw/videos/未知作者/`，不要散落到顶层。
 
-> `{A2S_DIR}` 为 audio-to-subtitle skill 所在目录：优先从已安装 Skill 注册表解析，本地开发时可用 `$JACKY_SKILLS_DIR/plugins/video-processing/skills/audio-to-subtitle`（ASR 回退流程会用到）
+> `{MODEL_OPS_DIR}` 为 model-ops 的实际目录：从当前 Skills 目录或安装注册表解析；本地开发可用 `$JACKY_SKILLS_DIR/harness/model-ops`。ASR 前读其 Whisper 转写操作，使用已有运行环境。
 
 ### 例外清单（绕过 web-search 的口子）
 
@@ -176,7 +176,7 @@ web-search 负责"怎么拿"，ob-collect 负责"放哪儿"。raw/ 归档目录�
 1. **视频类只存字幕，不存视频本身；字幕资产必须可复用**
    - 每条新采集视频都必须在 `raw/videos/{作者名}/captions/` 留存 `{video_id}.srt`（UTF-8、带起止时间）。有平台字幕时优先保留其原始格式，并额外生成或规范化为该 SRT。
    - 同时留存 `{video_id}.meta.json`，至少记录 `video_id`、`source_url`、`caption_source`（`platform` 或 `asr`）、`language`、`generated_at`、`segment_count`；ASR 另记 `engine` 与 `model`。
-   - 优先 OpenCLI `subtitle`/`transcript`（web-search Layer 1 自动调用）；字幕缺失 → 调用 audio-to-subtitle skill 做 ASR（用本地音视频大模型转字幕），输出格式固定为 SRT。
+   - 优先 OpenCLI `subtitle`/`transcript`（web-search Layer 1 自动调用）；字幕缺失 → 进入 model-ops 的 Whisper 转写 operation，调用其本地转写工具，输出格式固定为 SRT。
    - raw 学习摘记的 frontmatter 必须写入 `caption_file`、`caption_status: archived`、`caption_source`；时间轴摘记、摘要和 wiki 归纳都不能替代逐字字幕。
    - ASR 完成后**立即删除**临时视频/音频文件（详见 ASR 回退流程），不得删除已验证的字幕资产。
    - 例外：用户**显式**要求保留视频时才下载，且事前确认

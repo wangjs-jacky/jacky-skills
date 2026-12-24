@@ -29,7 +29,7 @@ description: 作为 self-learning 的 HyperFrames 产出能力，自主学习本
 
 ## Phase 0：模式与本地上下文
 
-1. 完整读取存在的 `experience.local.md`；把 `runtime.local.json` 仅作为可能过期的提示。
+1. 从本 Skill 的 `local/` 长期根索引按 learning loop 定向进入相关主题与记录，不完整加载历史经验池；把 `runtime.local.json` 仅作为可能过期的提示。
 2. Phase 0 只查长期 index；`preflight` 完成后按 learning loop 最多选择 1–3 条直接相关经验，并始终写 `memory-selection.json`。无命中也写空 selection，但不创建空长期 `local/`。
 3. 用户明确授权无人值守或批量执行时进入自动模式，持续选择范围内最安全、可逆的下一步；否则使用协作模式，只询问会改变 Demo 数量、核心方法或公开素材边界的决定。
 4. 确认目标是 Git 仓库，且 `.learning/runs/`、`.learning.lock` 和本 Skill 的 `/local/` 私有层不会进入 Git。

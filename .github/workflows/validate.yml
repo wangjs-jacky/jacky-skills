@@ -43,9 +43,6 @@ jobs:
       - name: 验证 youtube-study-note
         run: python -m unittest discover -s plugins/learning-tools/youtube-study-note/tests -p 'test_*.py' -v
 
-      - name: 验证 video-processing
-        run: python -m unittest discover -s plugins/video-processing/tests -p 'test_*.py' -v
-
       - name: 验证 skill-stats
         run: python -m unittest discover -s plugins/skill-stats/skill-stats/tests -p 'test_*.py' -v
 
