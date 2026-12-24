@@ -11,7 +11,8 @@ plugins/language-skills/**/self-introduction.local.md
 # macOS 与本地部署状态
 .DS_Store
 **/.DS_Store
-docs/.wrangler/
+.wrangler/
+**/.wrangler/
 
 # 本地 Agent 运行状态
 .agent-tasks/
@@ -29,7 +30,7 @@ content/
 
 # Node modules
 **/node_modules/
-skills/image-effects/site-dist/
+skills/image-ops/site-dist/
 
 # Local TODO
 .todo.md

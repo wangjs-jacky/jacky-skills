@@ -33,7 +33,7 @@ npm i -g vercel @vscode/vsce @wangjs-jacky/j-skills @wangjs-jacky/ticktick-cli \
 npm i -g @jackwener/opencli         # opencli（注意本机用 alias: env -u all_proxy opencli）
 
 # python（anaconda）/ 其它
-pip install mlx-whisper             # audio-to-subtitle 本地引擎
+pip install mlx-whisper             # model-ops 本地引擎
 # uv / swiftc(Xcode CLT) / cargo·rustc(rustup) / pnpm 按需
 xcode-select --install              # 提供 swiftc(claude-monitor) + 基础编译
 ```
@@ -72,7 +72,7 @@ xcode-select --install              # 提供 swiftc(claude-monitor) + 基础编�
 | `AGENT_BROWSER_ENCRYPTION_KEY` | agent-browser（用到加密 cookie 时） | `export AGENT_BROWSER_ENCRYPTION_KEY=$(openssl rand -hex 32)` |
 | Groq API Key | agent-reach（视频转写） | `agent-reach configure groq-key`（console.groq.com/keys） |
 | MiniMax key | web-video-presentation 音频 | MiniMax 平台 |
-| `DOUBAO_APP_ID`/`ACCESS_TOKEN` | audio-to-subtitle（豆包云端引擎） | 本机 `~/.audio2subtitle/config.json` 已配（❓复核有效性） |
+| `DOUBAO_APP_ID`/`ACCESS_TOKEN` | model-ops（豆包云端引擎） | 按 account-pool-ops 取用，仅注入授权业务进程；不复制旧明文配置 |
 | `FLYAI_API_KEY` / `VERCEL_TOKEN` | flyai / vercel（均可选，登录可替代） | 可选增强 |
 
 ---
@@ -105,7 +105,7 @@ xcode-select --install              # 提供 swiftc(claude-monitor) + 基础编�
 | `~/.ssh/config` + 私钥 + 远端 authorized_keys | ssh-connect / remote-dev-sync / sync-plugin-to-repo | SSH 别名 + 免密 |
 | `~/.npmrc` | npm-publish / 发包 | authToken |
 | `~/.config/himalaya/config.toml` | himalaya | 邮箱账户 + IMAP/SMTP |
-| `~/.audio2subtitle/config.json` | audio-to-subtitle | 豆包凭证 |
+| 账号池安全存储引用 | model-ops 的可选豆包适配 | 凭据按 account-pool-ops；不迁移明文文件 |
 | `~/.config/tt-auto/config.json` | tt-worker | 任务池 projectId |
 | `~/.claude.json`（MCP 段） | web-perf / pencil / flyai / web-connect | MCP server 注册（见 §5） |
 
@@ -149,7 +149,7 @@ xcode-select --install              # 提供 swiftc(claude-monitor) + 基础编�
 - **gh + 登录**：github-repo-publish, gh-workflow-generator, repo-study, github-profile-coolify(+workflow scope)
 - **wrangler / Cloudflare**：cloudflare, workers-best-practices, turnstile-spin, cloudflare-email-service, sandbox-sdk
 - **OBSIDIAN_REPO + ob-router**：ob-collect, ob-compile, ob-summary, ob-index, ob-tidy, ob-bridge, ob-project-log, ob-topic, ob-chat, ob-benchmark, config-obsidian, article-with-images
-- **ffmpeg(+yt-dlp/mlx_whisper)**：audio-to-subtitle, m3u8-dl, fix-neat-video, animate-prompt, video-to-text, agent-reach, ob-collect
+- **ffmpeg(+yt-dlp/mlx_whisper)**：model-ops, m3u8-dl, fix-neat-video, animate-prompt, video-to-text, agent-reach, ob-collect
 - **opencli / CDP**：opencli-ops, web-connect, ob-collect
 - **Codex companion**：multi-agent, topic-debate
 - **vsce/ovsx + PAT**：vscode-extension-dev, vsix-publish

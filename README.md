@@ -1,6 +1,6 @@
 # Jacky's Agent Skills
 
-面向 Claude Code、Codex 等 Agent 的 Skills 仓库，包含 19 个 Plugin、25 个独立 Skill 和 14 个长期经验 Ops Skill。清单按当前有效的 SKILL.md 与 Plugin manifest 整理；实验内容单独维护。
+面向 Claude Code、Codex 等 Agent 的 Skills 仓库，包含 18 个 Plugin、30 个独立 Skill 和 19 个长期经验 Ops Skill。清单按当前有效的 SKILL.md 与 Plugin manifest 整理；实验内容单独维护。
 
 ## 安装
 
@@ -43,24 +43,23 @@ j-skills install release-ops -g --env claude-code,codex
 | Plugin | 版本 | Skills |
 | --- | --- | --- |
 | [claude-config](./plugins/claude-config) | 0.3.0 | statusline-setup |
-| [dev-tools](./plugins/dev-tools) | 2.8.15 | efficiency-audit, durable, web-search, animate-prompt, remote-dev-sync, ssh-connect |
+| [dev-tools](./plugins/dev-tools) | 2.8.17 | efficiency-audit, durable, web-search, animate-prompt, remote-dev-sync, ssh-connect |
 | [distiller-tools](./plugins/distiller-tools) | 1.2.0 | distiller, math-curve-loading-reference |
 | [evaluators](./plugins/evaluators) | 1.1.0 | harness-benchmark, skill-design-benchmark |
-| [image-effects](./plugins/image-effects) | 1.0.0 | image-effects |
-| [knowledge-base](./plugins/knowledge-base) | 1.3.4 | npm-publish, vsix-publish, vscode-extension-dev, gh-workflow-generator, github-profile-coolify, chrome-ext-ai-script, web-to-tauri-migration-loop, llm-wiki, codex-env-config |
+| [image-effects](./plugins/image-effects) | 2.0.0 | image-ops |
+| [knowledge-base](./plugins/knowledge-base) | 1.3.5 | npm-publish, vsix-publish, vscode-extension-dev, gh-workflow-generator, github-profile-coolify, chrome-ext-ai-script, web-to-tauri-migration-loop, llm-wiki, codex-env-config |
 | [language-skills](./plugins/language-skills) | 1.0.1 | spoken-english-coach |
 | [learning-tools](./plugins/learning-tools) | 2.4.2 | learn-repo, repo-study, doc-to-tutorial, youtube-study-note |
 | [media-toolkit](./plugins/media-toolkit) | 1.1.0 | fix-neat-video |
 | [monitoring](./plugins/monitoring) | 2.5.5 | claude-monitor, cc-history |
-| [obsidian-tools](./plugins/obsidian-tools) | 2.13.2 | config-obsidian, ob-collect, ob-index, ob-chat, ob-tidy, ob-project-log, ob-benchmark, ob-topic, ob-bridge, ob-compile, ob-router |
+| [obsidian-tools](./plugins/obsidian-tools) | 2.13.4 | config-obsidian, ob-collect, ob-index, ob-chat, ob-tidy, ob-project-log, ob-benchmark, ob-topic, ob-bridge, ob-compile, ob-router |
 | [skill-stats](./plugins/skill-stats) | 0.1.2 | skill-stats |
 | [skill-tooling](./plugins/skill-tooling) | 1.1.1 | skill-optimizer, skill-researcher |
 | [skills-management](./plugins/skills-management) | 1.0.2 | j-skills, link-all-skills |
-| [thinking-tools](./plugins/thinking-tools) | 0.1.0 | sounding-board |
+| [thinking-tools](./plugins/thinking-tools) | 0.1.1 | sounding-board |
 | [ticktick-manager](./plugins/ticktick-manager) | 1.2.2 | tt, tt-defer, tt-worker |
 | [translation-tools](./plugins/translation-tools) | 1.0.1 | parallel-translation |
 | [troubleshooting](./plugins/troubleshooting) | 1.1.2 | tauri-troubleshooting, cli-tool-troubleshooting |
-| [video-processing](./plugins/video-processing) | 3.0.2 | audio-to-subtitle |
 
 ## 独立 Skills
 
@@ -68,17 +67,18 @@ j-skills install release-ops -g --env claude-code,codex
 
 | Skill | Skill | Skill |
 | --- | --- | --- |
-| [android-live-photo](./skills/android-live-photo) | [answer-my-question](./skills/answer-my-question) | [clear-and-brief-output](./skills/clear-and-brief-output) |
-| [codex-harness](./skills/codex-harness) | [codex-quota](./skills/codex-quota) | [crafted-web](./skills/crafted-web) |
+| [ambition](./skills/ambition) | [android-live-photo](./skills/android-live-photo) | [answer-my-question](./skills/answer-my-question) |
+| [clear-and-brief-output](./skills/clear-and-brief-output) | [codex-quota](./skills/codex-quota) | [crafted-web](./skills/crafted-web) |
 | [create-ops](./skills/create-ops) | [douyin-video-publish](./skills/douyin-video-publish) | [essay-polish](./skills/essay-polish) |
 | [existing-ui-design](./skills/existing-ui-design) | [grilling](./skills/grilling) | [happy-app-experience](./skills/happy-app-experience) |
-| [happy-visual-workflow](./skills/happy-visual-workflow) | [mobile-app-interaction-reviewer](./skills/mobile-app-interaction-reviewer) | [pc-web-interaction-reviewer](./skills/pc-web-interaction-reviewer) |
+| [happy-visual-workflow](./skills/happy-visual-workflow) | [material-to-podcast](./skills/material-to-podcast) | [media-consensus-research](./skills/media-consensus-research) |
+| [mobile-app-interaction-reviewer](./skills/mobile-app-interaction-reviewer) | [motion-video-studio](./skills/motion-video-studio) | [pc-web-interaction-reviewer](./skills/pc-web-interaction-reviewer) |
 | [photo-to-styled-motion](./skills/photo-to-styled-motion) | [readme-craft](./skills/readme-craft) | [show-me](./skills/show-me) |
 | [skill-usage-audit](./skills/skill-usage-audit) | [static-publish](./skills/static-publish) | [story-ui](./skills/story-ui) |
-| [teach-me](./skills/teach-me) | | |
-| [topic-debate](./skills/topic-debate) | [video-to-cards](./skills/video-to-cards) | [web-e2e](./skills/web-e2e) |
+| [teach-me](./skills/teach-me) | [topic-debate](./skills/topic-debate) | [video-frame-analysis](./skills/video-frame-analysis) |
+| [video-to-cards](./skills/video-to-cards) | [web-e2e](./skills/web-e2e) | |
 
-[image-effects](./skills/image-effects) 的源码也在 skills/，通过软链接与同名 Plugin 共享，不维护两份副本。
+[image-ops](./skills/image-ops) 也是独立 Skill。Claude Code 的 image-effects 插件通过软链接加载同一份源码。
 
 ## Harness Ops Skills
 
@@ -86,12 +86,13 @@ harness/ 中的 Skill 按目标组织运行、排障、验证及经验写回。�
 
 | Skill | Skill | Skill |
 | --- | --- | --- |
-| [aliyun-ops](./harness/aliyun-ops) | [cloudflare-ops](./harness/cloudflare-ops) | [codex-ops](./harness/codex-ops) |
+| [account-pool-ops](./harness/account-pool-ops) | [aliyun-ops](./harness/aliyun-ops) | [android-ops](./harness/android-ops) |
+| [cloudflare-ops](./harness/cloudflare-ops) | [codex-ops](./harness/codex-ops) | [confirmation-ops](./harness/confirmation-ops) |
 | [ego-ops](./harness/ego-ops) | [experiment-selection-ops](./harness/experiment-selection-ops) | [goal-first-ops](./harness/goal-first-ops) |
-| [happy-ops](./harness/happy-ops) | [interaction-reproduction-ops](./harness/interaction-reproduction-ops) | [release-ops](./harness/release-ops) |
-| [remote-web-ops](./harness/remote-web-ops) | [confirmation-ops](./harness/confirmation-ops) | [knowhow-ops](./harness/knowhow-ops) |
-| [web-search-ops](./harness/web-search-ops) | [thinking-ops](./harness/thinking-ops) | [model-ops](./harness/model-ops) |
-| [account-pool-ops](./harness/account-pool-ops) | | |
+| [happy-ops](./harness/happy-ops) | [knowhow-ops](./harness/knowhow-ops) | [model-ops](./harness/model-ops) |
+| [motion-ops](./harness/motion-ops) | [release-ops](./harness/release-ops) | [remote-web-ops](./harness/remote-web-ops) |
+| [thinking-ops](./harness/thinking-ops) | [voice-material-ops](./harness/voice-material-ops) | [web-knowledge-ops](./harness/web-knowledge-ops) |
+| [web-search-ops](./harness/web-search-ops) | | |
 
 可分享协议保存在 SKILL.md 与 references/；机器路径、私有上下文和运行证据保存在被 Git 忽略的本机记录。goal-first-ops 的项目目标按 projects/<project>/features/<feature>/ 集中保存，不进入 Git。安装不会自动授权修改全局 AGENTS 规则。
 
@@ -108,6 +109,7 @@ GitHub 推送与发布直接使用 release-ops；npm-publish、vsix-publish 为�
 - [self-learning](./labs/self-learning)：自主学习与可验证产物。
 - [goal-first](./labs/goal-first)：目标澄清与任务工作区。
 - [codex-project-replay](./labs/codex-project-replay)：本地 Codex 项目会话回放。
+- [web-knowledge](./labs/web-knowledge)：独立 Git 管理的离线 HTML 知识书创建、修订与验收。
 
 ## 仓库结构
 

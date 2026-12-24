@@ -27,7 +27,7 @@ jacky-skills/
 - 当前有效的成体系主题必须使用简短的英文 kebab-case 目录，并以目录内的 `README.md` 作为唯一入口。
 - 细节材料必须放入主题自身的 `references/`，不得继续堆放在 `docs/` 根目录。
 - 失效但仍有历史价值的文档必须移入 `docs/archive/`；无保留价值的临时产物必须直接删除。
-- 简单、本机私有、环境耦合的经验继续写入被忽略的 `experience.local.md`，不得为形式升级成复杂协议。
+- 简单、本机私有、环境耦合的经验写入所属主题或操作的 ignored `local/`；需要导航时使用小型 `local/index.md`，不再创建或追加 `experience.local.md`。
 - 新增、移动或归档文档后，必须检查所有相关相对链接。
 
 ## Skill 创建与修改
@@ -37,7 +37,7 @@ jacky-skills/
 3. `name` 使用 kebab-case，并与 Skill 目录名一致。
 4. 核心触发边界、流程和硬约束留在 `SKILL.md`；长教程、模板和细节放入 `references/`；可确定执行的逻辑放入 `scripts/`。
 5. `SKILL.md` 应控制在 500 行内；超出时必须按渐进式披露拆分。
-6. 不得在可分享文件中写入真实用户绝对路径、密钥、公司/内部框架信息。本机事实放入被 `.gitignore` 忽略的 `experience.local.md` 或 `*.local.*`。
+6. 不得在可分享文件中写入真实用户绝对路径、密钥、公司/内部框架信息。本机事实放入被 `.gitignore` 忽略的就近 `local/` 或 `*.local.*`。
 7. 以量化评分、打分或基准评测为核心职责的 Skill，名称必须使用 `-benchmark` 后缀；仅在流程中附带分数或评分字段的 Skill 不受此规则影响。
 8. 重命名 Skill 时必须同步更新目录名、frontmatter `name`、触发命令、跨 Skill 调用、Plugin manifest、README 和相关测试。
 
@@ -61,7 +61,7 @@ harness/<target>-ops/
 
 - `harness` 是仓库分类；具体 Skill 一律使用 `<target>-ops`，不再使用 `*-harness`。
 - `ops` 表示 Operations，覆盖运行维护、调试复盘、最佳实践、本机适配和第三方 Skill 水土不服经验。
-- 可分享规则进入 `SKILL.md`；本机路径、代理、拓扑和验证记录进入 gitignored 的 `experience.local.md`。
+- 可分享规则进入 `SKILL.md`；本机路径、代理、拓扑和验证记录进入就近的 gitignored `local/`，小型索引只做按需导航。
 - 创建或改造按分类与 operations 维护经验的 OPS 时，先读取 [`create-ops`](skills/create-ops/SKILL.md)，由用户确认分类标准，再建立自动沉淀协议和安装 Agent 的全局前置提示词；沿用已明确的分类决定。
 
 ## Plugin 清单与版本

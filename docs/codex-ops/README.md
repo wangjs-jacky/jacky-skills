@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | codex-env-config 安装、配置、认证和网络指导 | 对应 capability / operation | 旧入口保持名称并路由，不维护重复正文 |
 | codex-env-config 本机历史 | ignored 私有实例及只读历史来源 | 保留原日期、版本和缺口；退役设备明确标记 |
-| codex-harness 通用工作习惯与自有工程记录 | 原 Skill 或已有工程 OPS | 保留内容，增加 Codex 专属路由与未来写回归属 |
+| 已退役通用经验池中的工作习惯与工程记录 | 项目规则、专门 Skill 或已有工程 OPS | 原件保留于 ignored 归档，不再作为任务开场入口；新增经验按领域唯一归属写回 |
 | codex-quota 查询脚本与字段解释 | 原 Skill | 保留脚本，OPS 引用执行契约 |
 | 既有全局规则写入经验 | configuration/maintain-global-instructions 的案例 | 只保留脱敏方法，实例证据保持私有 |
 | 会话清理、SDK、历史回放、图片生成 | 原工程或专门 Skill 的历史 | 不自动扩为新能力，需要扩展范围时再确认 |

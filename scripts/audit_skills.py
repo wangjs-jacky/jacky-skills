@@ -22,6 +22,7 @@ IGNORED_PARTS = {"archived", "node_modules", ".git"}
 ALLOWED_FRONTMATTER_KEYS = {
     "allowed-tools",
     "description",
+    "disable-model-invocation",
     "license",
     "metadata",
     "name",

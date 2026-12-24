@@ -93,7 +93,7 @@ cat <<'EOF'
   ~/.ssh/config + 私钥           （+ 远端 authorized_keys 加公钥）
   ~/.npmrc                       （npm 发布 token）
   ~/.config/himalaya/config.toml （邮箱）
-  ~/.audio2subtitle/config.json  （豆包 ASR）
+  豆包 ASR 凭据               （按 account-pool-ops 在目标设备单独授权；不复制明文配置）
   ~/.config/tt-auto/config.json  （tt-worker 任务池）
 
 【2】登录 / 认证（含网页验证）：

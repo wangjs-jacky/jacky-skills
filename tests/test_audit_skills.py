@@ -113,6 +113,22 @@ class AuditSkillsCliTest(unittest.TestCase):
         self.assertEqual(payload["summary"]["errors"], 0)
         self.assertEqual(payload["errors"], [])
 
+    def test_disable_model_invocation_frontmatter_key_is_allowed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            skill_dir = repo / "skills" / "manual-only"
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text(
+                "---\nname: manual-only\ndescription: Manual slash skill\ndisable-model-invocation: true\n---\n\n# Manual\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_audit(repo, "--format", "json")
+            payload = json.loads(result.stdout)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(payload["errors"], [])
+
     def test_frontmatter_and_name_errors_fail_the_audit(self):
         cases = {
             "missing-frontmatter": ("# Demo\n", "frontmatter_missing"),
