@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>观川 · 摄影作品</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="masthead"><a class="brand" href="#all">观川<span>GUANCHUAN / PHOTOGRAPHY</span></a><span class="edition">山间的四个片刻 · 01—04</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">FIELD NOTES · 2026</p><h1>在山的另一边。</h1><p>一些关于光线、距离和安静的观察。选择一张作品，慢一点看。</p></section>
+    <div class="toolbar">
+      <nav class="filters" aria-label="作品分类"><span class="indicator" aria-hidden="true"></span><a href="#all" data-filter="all" aria-current="page">全部作品</a><a href="#light" data-filter="light">光与天气</a><a href="#terrain" data-filter="terrain">山的形状</a></nav>
+      <p class="saved">已收藏 <output id="saved-count">0</output> 张</p>
+    </div>
+    <div class="workspace">
+      <section class="gallery" aria-label="摄影作品">
+        <article class="work" data-category="terrain" data-id="ridge"><button class="photo-frame" aria-label="查看《远山》"><img src="../../demos/first/assets/alpine-blue.jpg" alt="蓝色天空下层叠的雪山" data-title="远山" data-note="01 / 山的形状 · 远处的雪线把天空分成两半。"></button><div class="caption"><div><span>01 / TERRAIN</span><h2>远山</h2></div><button class="save" aria-label="收藏《远山》" aria-pressed="false"><span class="button-visual">收藏 <span aria-hidden="true">＋</span></span></button></div></article>
+        <article class="work" data-category="light" data-id="dawn"><button class="photo-frame" aria-label="查看《初光》"><img src="../../demos/first/assets/alpine-rose.jpg" alt="晨光染成柔和粉色的雪山" data-title="初光" data-note="02 / LIGHT · 日出之前，颜色先抵达山顶。" style="object-position:50% 30%"></button><div class="caption"><div><span>02 / LIGHT</span><h2>初光</h2></div><button class="save" aria-label="收藏《初光》" aria-pressed="false"><span class="button-visual">收藏 <span aria-hidden="true">＋</span></span></button></div></article>
+        <article class="work" data-category="terrain" data-id="rock"><button class="photo-frame" aria-label="查看《岩脊》"><img src="../../demos/first/assets/alpine-rock.jpg" alt="岩石与雪交叠的山脊" data-title="岩脊" data-note="03 / TERRAIN · 一条被风和时间留下的边界。"></button><div class="caption"><div><span>03 / TERRAIN</span><h2>岩脊</h2></div><button class="save" aria-label="收藏《岩脊》" aria-pressed="false"><span class="button-visual">收藏 <span aria-hidden="true">＋</span></span></button></div></article>
+        <article class="work" data-category="light" data-id="dusk"><button class="photo-frame" aria-label="查看《薄暮》"><img src="../../demos/first/assets/alpine-dusk.jpg" alt="暮色中逐渐变暗的山峰" data-title="薄暮" data-note="04 / LIGHT · 太阳离开后，山还有自己的光。"></button><div class="caption"><div><span>04 / LIGHT</span><h2>薄暮</h2></div><button class="save" aria-label="收藏《薄暮》" aria-pressed="false"><span class="button-visual">收藏 <span aria-hidden="true">＋</span></span></button></div></article>
+      </section>
+      <aside class="inspector" data-phase="closed" aria-labelledby="detail-title">
+        <div class="inspector-top"><span class="eyebrow">CLOSER LOOK</span><button id="close-image" hidden aria-label="关闭图片查看">关闭 ×</button></div>
+        <div id="image-target"><p id="empty-view">从左侧选一张作品，<br>在这里看得更近一些。</p></div>
+        <h2 id="detail-title">留一点时间给细节。</h2><p id="detail-note">查看后，作品会回到原来的位置。</p>
+      </aside>
+    </div>
+    <p id="announcement" class="sr-only" aria-live="polite"></p>
+  </main>
+  <footer>观川 / A collection of quiet moments <span>摄影示例素材 · 本页收藏仅在当前页面保留</span></footer>
+  <script type="module" src="page.js"></script>
+</body>
+</html>

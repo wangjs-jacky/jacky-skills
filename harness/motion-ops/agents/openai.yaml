@@ -1,0 +1,3 @@
+interface:
+  display_name: "Motion OPS"
+  short_description: "理解页面需求，选择已有动效机制，保留效果核心并适配代码与素材，明确泛化边界"

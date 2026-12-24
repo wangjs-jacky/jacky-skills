@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-23T15:24:32.630Z",
+  "scope": "New photography example and its three adapters; Chromium desktop, browser touch emulation, reduced motion. Not all source demos or all frameworks.",
+  "checks": [
+    {
+      "name": "all local example assets load",
+      "pass": true
+    },
+    {
+      "name": "navigation follows real filter state; keyboard preview does not commit selection",
+      "pass": true
+    },
+    {
+      "name": "press feedback preserves hit area, native click, keyboard toggle and drag-out cancellation",
+      "pass": true
+    },
+    {
+      "name": "same image stays continuous, enlarges into nonmodal target, returns on Escape with focus",
+      "pass": true,
+      "source": 305.078125,
+      "target": 441.828125
+    },
+    {
+      "name": "close during entry and category changes restore source before filtering",
+      "pass": true
+    },
+    {
+      "name": "390px touch emulation: bottom viewer, close, collection action and filter",
+      "pass": true
+    },
+    {
+      "name": "resize while viewing retains source and closes without orphaned moving layer",
+      "pass": true
+    },
+    {
+      "name": "reduced motion retains functionality; lifecycle cleanup restores image",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "implementation_sha256": {
+    "assets/adapters/image-inspector.js": "41d6f63da1433e0308ab971666f8b1415b034cbb810bcb982140d2a601a8ea48",
+    "assets/adapters/press-feedback.js": "e0aaff97879598bd535413e075c8ca57a0736252ef52c1ebc70014ab4bf7abd7",
+    "assets/adapters/nav-indicator.js": "a790829f23b3585aa29105249b0c2c94549c889f3b6f8281c458a6da654e3ffc",
+    "assets/examples/photography/index.html": "04c748169ecafa9cea0da21cb0911eba1529a738452a1bb87c5c7f0dfa4279c1",
+    "assets/examples/photography/page.js": "3b3a3e0b20331bd66884bff409c5c6f74d821b6f46ee9ca6dfb5c00d111cd32c",
+    "assets/examples/photography/page.css": "d9ed21c887338f23ccf642526ae6a2a94f561eefadcc4b5982a0b56f33cba1e0"
+  }
+}

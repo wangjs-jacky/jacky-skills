@@ -1,0 +1,11 @@
+[
+  {"id":"first-03","guide":"references/adaptations/image-expand.md","intent":"inspect","terms":["查看细节","返回原位","同图","图片展开","预览","详情","zoom","expand","inspect","detail"]},
+  {"id":"first-08","guide":"references/adaptations/press-feedback.md","intent":"press","terms":["按压","按住","松开","回弹","输入反馈","press","hold","release"]},
+  {"id":"web-05","guide":"references/adaptations/nav-indicator.md","intent":"current","terms":["当前位置","当前项","导航","悬停","底色","选中","indicator","navigation","current","hover"]},
+  {"id":"second-06","guide":"references/adaptations/section-navigation.md","intent":"scroll","terms":["目录","章节","滚动定位","分类联动","长文","scroll","section","contents"]},
+  {"id":"web-03","guide":"references/adaptations/magnetic-button.md","intent":"attract","terms":["磁吸","光标吸引","桌面入口","留白","magnetic","magnet","cursor"]},
+  {"id":"v7687076173093129138-04","guide":"references/adaptations/image-compare.md","intent":"compare","terms":["前后对比","修图","同构图","分割","比较","before","after","compare","comparison","slider"]},
+  {"id":"v7688568203442601098-08","guide":"references/adaptations/layout-flip.md","intent":"reorder","terms":["列表网格","布局切换","重排","同一组","摘要展开","徽标","稳定锚点","快速逆向","异步就绪","flip","grid","list","reorder","layout"]},
+  {"id":"v7684983023888092467-02","guide":"references/adaptations/image-loading.md","intent":"load","terms":["加载","占位","跳动","淡入","稳定","loading","placeholder","layout shift","decode"]},
+  {"id":"v7676804343785569498-05","guide":"references/adaptations/success-feedback.md","intent":"success","terms":["成功","提交完成","确认结果","勾选","success","submitted","complete","checkmark"]}
+]
