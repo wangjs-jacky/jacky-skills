@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const SCRIPT = join(process.cwd(), 'harness/ego-ops/scripts/scaffold-operation.mjs');
+const SCRIPT = fileURLToPath(new URL('../scripts/scaffold-operation.mjs', import.meta.url));
+const SKILL_ROOT = resolve(dirname(SCRIPT), '..');
 
 async function makeRoot() {
     const temp = await mkdtemp(join(tmpdir(), 'ego-ops-scaffold-'));
@@ -138,4 +140,33 @@ test('既有 operation 缺少 frontmatter 时失败且不修改正文', async ()
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /frontmatter|字段/);
     assert.equal(await readFile(operationPath, 'utf8'), body);
+});
+
+test('通过软链目录与软链脚本调用脚手架均能稳定执行', async (t) => {
+    const { temp, root } = await makeRoot();
+    t.after(() => rm(temp, { recursive: true, force: true }));
+    const linkedSkill = join(temp, 'linked-skill');
+    const linkedScript = join(temp, 'scaffold-via-link.mjs');
+    await symlink(SKILL_ROOT, linkedSkill);
+    await symlink(SCRIPT, linkedScript);
+
+    for (const [index, entry] of [
+        join(linkedSkill, 'scripts', 'scaffold-operation.mjs'),
+        linkedScript,
+    ].entries()) {
+        const result = spawnSync(process.execPath, [
+            entry,
+            '--root', root,
+            '--site', 'symlink-demo',
+            '--domain', 'symlink.example.test',
+            '--alias', '软链示例',
+            '--operation', `verify-link-${index + 1}`,
+            '--title', `验证软链入口 ${index + 1}`,
+            '--intent', '验证通过软链调用脚手架',
+            '--risk', 'low',
+            '--date', '2026-09-24',
+        ], { encoding: 'utf8' });
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /已创建/);
+    }
 });

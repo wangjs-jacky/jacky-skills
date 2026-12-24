@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "ops": "ego-ops",
+  "mode": "observe",
+  "watchTools": ["ego-browser*", "mcp__*ego*"],
+  "watchCommands": ["ego-browser nodejs", "ego-browser screenshot"],
+  "requireRead": "SKILL.md",
+  "experiencePaths": ["references/sites/", "local/"],
+  "preHint": "即将执行 Ego 浏览器操作；先读取 ego-ops，并按站点索引 → 当前站点 → 目标 operation 渐进读取，再遵循 ego-browser。",
+  "stopHint": "本轮有 Ego 浏览器操作信号，请核对经验写回、索引和真实验证日期；写入信号本身不能证明知识维护完成。"
+}

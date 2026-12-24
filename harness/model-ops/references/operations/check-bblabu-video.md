@@ -11,7 +11,7 @@ last_verified: 2026-11-26
 
 ## 凭据与请求
 
-1. 从本机 `experience.local.md` 进入视频接入记录，解析 Account Pool OPS 的 platform／entry 引用。经其 `Pool().get_secret()` 在请求进程内存读取，不输出 Key、不拼入命令参数或文件。
+1. 从本机 `local/index.md` 进入视频接入记录，解析 Account Pool OPS 的 platform／entry 引用。经其 `Pool().get_secret()` 在请求进程内存读取，不输出 Key、不拼入命令参数或文件。
 2. 请求 `GET https://api.bblabu.ai/v1/availability?category=video`，使用 Bearer 鉴权。这是只读、不扣模型额度的状态接口。
 3. `GET https://api.bblabu.ai/v1/models` 核对当前 Key 的精确型号。目录可见不独立保证实际生成权限。
 4. 官方网页当前从 `GET /api/video-catalog` 取得逐型号能力，从 `GET /api/pricing` 取得分组价格；这两处公开数据不替代所选 Key 的权限核对。保存本次时间、HTTP 状态、目录版本及不含凭据的响应。

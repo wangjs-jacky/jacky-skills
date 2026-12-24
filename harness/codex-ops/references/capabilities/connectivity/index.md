@@ -13,6 +13,7 @@
 
 ## Operations
 
+- [安全监控终止](operations/diagnose-safety-stop.md)
 - [认证诊断](operations/diagnose-auth.md)
 - [代理诊断](operations/diagnose-proxy.md)
 - [Responses WebSocket 诊断](operations/diagnose-websocket.md)

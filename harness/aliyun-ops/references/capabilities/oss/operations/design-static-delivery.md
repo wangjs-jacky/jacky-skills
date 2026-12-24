@@ -37,3 +37,12 @@ last_verified: null
 ## 验证证据与边界
 
 2026-11-03 核对 [CDN 加速 OSS](https://help.aliyun.com/zh/oss/user-guide/cdn-acceleration)及[添加加速域名](https://help.aliyun.com/zh/cdn/add-a-domain-name)官方资料。只有文档与方案依据，未进行账号读取、配置、上传、发布或目标地区验收，故为 documented，无成功日期。具体项目记录归所属目标。
+
+
+## 2026-11-27 补充核对：资源在 OSS 与浏览器直达分开验证
+
+先读实际反代重写与重定向规则，再选正确对象路径做同文件对照；使用解压后长度和摘要确认内容相同，并保留不同传输编码、时间窗口及共享出口竞争。应用经过小带宽实例反代 OSS 时仍受实例出口限制；部分目录已重定向不代表全部大文件已分流。
+
+私有项目资产可采用授权描述符与独立加密二进制，不能为直读而公开原件；访客授权、私有回源与浏览器解密分别设计。保留 iframe 同源边界时，脚本、字体及样式直达存储需要资源基址、MIME、CORS 与 CSP。CDN未开通时可先验证现有OSS，不把新增CDN作为全部性能改善的前置条件。
+
+本次已读取官方 [CDN 加速 OSS](https://help.aliyun.com/zh/oss/user-guide/cdn-acceleration)；局部同文件链路验证不等于完整CDN设计已部署，operation仍为documented、last_verified为null。

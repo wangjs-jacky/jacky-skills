@@ -4,49 +4,100 @@ import argparse
 import ctypes
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import secrets
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PREFIX = 'com.jacky.account-pool-ops'
-ALIASES = {'minmax': 'minimax', 'mini-max': 'minimax', 'minimaxi': 'minimax'}
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+DEFAULT_PREFIX = 'account-pool-ops'
+LEGACY_PREFIXES = ('com.jacky.account-pool-ops',)
+PREFIX = DEFAULT_PREFIX
+PLATFORMS_INDEX = ROOT / 'references/platforms/index.md'
+PREFIX_PATTERN = re.compile(r'^[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]$')
+SLUG_PATTERN = re.compile(r'^[a-z0-9][a-z0-9-]{0,62}$')
 
 
 def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def canonical_platform(value):
-    value = value.strip().lower()
-    value = ALIASES.get(value, value)
-    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}', value):
-        raise ValueError('platform must be a lowercase slug')
-    return value
+def resolve_prefix(override=None):
+    raw = (override if override is not None else os.environ.get('ACCOUNT_POOL_KEYCHAIN_PREFIX', DEFAULT_PREFIX)).strip()
+    if not PREFIX_PATTERN.fullmatch(raw) or '..' in raw:
+        raise ValueError('keychain prefix must be a lowercase dot/hyphen identifier')
+    return raw
+
+
+def allowed_prefixes(prefix=None):
+    return {resolve_prefix(prefix), DEFAULT_PREFIX, *LEGACY_PREFIXES}
+
+
+def allowed_services(platform, entry, prefix=None):
+    safe_entry = safe_id(entry)
+    return {f'{item}.{platform}.{safe_entry}' for item in allowed_prefixes(prefix)}
+
+
+def load_platform_aliases(index_path=None):
+    path = Path(index_path) if index_path else PLATFORMS_INDEX
+    aliases = {}
+    if not path.is_file():
+        return aliases
+    for raw_line in path.read_text(encoding='utf-8').splitlines():
+        line = raw_line.strip()
+        if not line.startswith('|') or not line.endswith('|'):
+            continue
+        cells = [cell.strip() for cell in line.strip('|').split('|')]
+        if len(cells) < 2:
+            continue
+        platform = cells[0].strip('` ').lower()
+        if not SLUG_PATTERN.fullmatch(platform) or platform == 'platform':
+            continue
+        aliases[platform] = platform
+        alias_cell = cells[1]
+        for token in re.split(r'[、,，/;；]+', alias_cell):
+            cleaned = token.strip('` ').lower()
+            if cleaned and cleaned != '—' and cleaned != '-':
+                aliases[cleaned] = platform
+                compact = re.sub(r'\s+', '', cleaned)
+                if compact:
+                    aliases[compact] = platform
+    return aliases
+
+
+def canonical_platform(value, aliases=None):
+    raw = value.strip().lower()
+    mapping = aliases if aliases is not None else load_platform_aliases()
+    compact = re.sub(r'\s+', '', raw)
+    resolved = mapping.get(raw) or mapping.get(compact) or raw
+    if not SLUG_PATTERN.fullmatch(resolved):
+        raise ValueError('platform must be a lowercase slug or registered alias')
+    return resolved
 
 
 def safe_id(value):
-    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}', value):
+    if not SLUG_PATTERN.fullmatch(value):
         raise ValueError('entry must be a lowercase slug')
     return value
 
 
 def fingerprint(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
+
+
+def _load_verifier_module(platform):
+    loader_path = Path(__file__).resolve().parent / 'verifiers' / '__init__.py'
+    spec = importlib.util.spec_from_file_location('account_pool_verifiers', loader_path)
+    loader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loader)
+    return loader.load_verifier(platform)
 
 
 class KeychainError(RuntimeError):
@@ -57,9 +108,10 @@ class KeychainError(RuntimeError):
 
 class MacKeychain:
     """Security.framework avoids putting secrets in shell arguments or files."""
-    def __init__(self):
+    def __init__(self, prefix=None):
         if sys.platform != 'darwin':
             raise RuntimeError('macOS Keychain is required; no plaintext fallback')
+        self.prefix = resolve_prefix(prefix)
         self.security = ctypes.CDLL('/System/Library/Frameworks/Security.framework/Security')
         self.cf = ctypes.CDLL('/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation')
         void = ctypes.c_void_p
@@ -110,7 +162,7 @@ class MacKeychain:
                 self.cf.CFRelease(item)
 
     def delete_self_test(self, service, account):
-        if not service.startswith(PREFIX + '.self-test.'):
+        if not any(service.startswith(prefix + '.self-test.') for prefix in allowed_prefixes(self.prefix)):
             raise ValueError('self-test cleanup cannot delete real entries')
         _, item = self._find(service, account)
         try:
@@ -123,18 +175,23 @@ class MacKeychain:
 
 
 class Pool:
-    def __init__(self, state_dir=None, backend=None):
+    def __init__(self, state_dir=None, backend=None, prefix=None, aliases_path=None):
         self.state_dir = Path(state_dir) if state_dir else ROOT / 'local'
         self.state_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.state_dir.chmod(0o700)
         self.path = self.state_dir / 'accounts.json'
         self.backend = backend
+        self.prefix = resolve_prefix(prefix)
+        self.aliases_path = Path(aliases_path) if aliases_path else PLATFORMS_INDEX
 
     @property
     def keychain(self):
         if self.backend is None:
-            self.backend = MacKeychain()
+            self.backend = MacKeychain(prefix=self.prefix)
         return self.backend
+
+    def _canonical_platform(self, value):
+        return canonical_platform(value, load_platform_aliases(self.aliases_path))
 
     def load(self):
         if not self.path.exists():
@@ -169,7 +226,7 @@ class Pool:
                 os.unlink(temporary)
 
     def import_key(self, platform, secret, entry=None, make_default=False):
-        platform = canonical_platform(platform)
+        platform = self._canonical_platform(platform)
         secret = secret.strip()
         if len(secret) < 8 or any(x in secret for x in ['\x00', '\n', '\r']):
             raise ValueError('secret is empty, too short or multiline')
@@ -186,7 +243,7 @@ class Pool:
             entry = safe_id(entry) if entry else ('primary' if not record['entries'] else 'key-' + uuid.uuid4().hex[:12])
             if any(item['id'] == entry for item in record['entries']):
                 raise ValueError('entry already exists; import with a new entry name')
-            service, account = PREFIX + '.' + platform + '.' + entry, 'api-key'
+            service, account = self.prefix + '.' + platform + '.' + entry, 'api-key'
             try:
                 self.keychain.add(service, account, secret)
             except KeychainError as error:
@@ -203,7 +260,7 @@ class Pool:
         return {'platform': platform, 'entry': entry, 'duplicate': False, 'stored': True, 'fingerprint': digest[:12]}
 
     def select(self, platform, entry=None):
-        platform = canonical_platform(platform)
+        platform = self._canonical_platform(platform)
         record = self.load()['platforms'].get(platform)
         if not record:
             raise ValueError('platform has no stored entries')
@@ -215,7 +272,7 @@ class Pool:
 
     def get_secret(self, platform, entry=None):
         platform, value = self.select(platform, entry)
-        if value['service'] != PREFIX + '.' + platform + '.' + safe_id(value['id']) or value['account'] != 'api-key':
+        if value['service'] not in allowed_services(platform, value['id'], self.prefix) or value['account'] != 'api-key':
             raise ValueError('registry Keychain reference is outside the expected entry')
         secret = self.keychain.read(value['service'], value['account'])
         if not secrets.compare_digest(fingerprint(secret), value['fingerprint']):
@@ -224,7 +281,7 @@ class Pool:
 
     def list_entries(self, platform=None):
         entries = []
-        wanted = canonical_platform(platform) if platform else None
+        wanted = self._canonical_platform(platform) if platform else None
         for name, record in self.load()['platforms'].items():
             if wanted and name != wanted:
                 continue
@@ -240,49 +297,28 @@ class Pool:
             self.save(registry)
         return {'platform': platform, 'default': selected['id']}
 
-    def verify_minimax(self, entry=None, region='both', proxy=None):
-        platform, selected = self.select('minimax', entry)
-        key = self.get_secret(platform, selected['id'])
-        endpoints = {'global': 'https://api.minimax.io', 'cn': 'https://api.minimaxi.com'}
-        regions = list(endpoints) if region == 'both' else [region]
-        results = []
-        for name in regions:
-            base = endpoints[name]
-            handlers = [NoRedirect()]
-            if proxy:
-                handlers.append(urllib.request.ProxyHandler({'https': proxy}))
-            opener = urllib.request.build_opener(*handlers)
-            req = urllib.request.Request(base + '/v2/query/video_generation?page_num=1&page_size=1', headers={'Authorization': 'Bearer ' + key, 'Accept': 'application/json'})
-            status, body = None, {}
-            try:
-                with opener.open(req, timeout=20) as response:
-                    status = response.status
-                    body = json.loads(response.read(262144))
-            except urllib.error.HTTPError as error:
-                status = error.code
-                try:
-                    body = json.loads(error.read(16384))
-                except (ValueError, UnicodeError):
-                    body = {}
-            except Exception as error:
-                results.append({'region': name, 'authenticated': False, 'transport_error': type(error).__name__})
-                continue
-            authenticated = status == 200 and isinstance(body.get('items'), list) and not body.get('error')
-            error_type = (body.get('error') or {}).get('type')
-            results.append({'region': name, 'http_status': status, 'authenticated': authenticated, 'error_type': error_type})
-        accepted = next((item['region'] for item in results if item['authenticated']), None)
-        verification = {'checked_at': now(), 'scope': 'one read-only H3 task-list request per selected region', 'generation_tested': False, 'preferred_region': accepted, 'preferred_endpoint': endpoints.get(accepted), 'results': results}
+    def record_verification(self, platform, entry, verification):
+        platform = self._canonical_platform(platform)
         with self.locked():
             registry = self.load()
-            current = next(item for item in registry['platforms'][platform]['entries'] if item['id'] == selected['id'])
+            current = next(item for item in registry['platforms'][platform]['entries'] if item['id'] == entry)
             current['verification'] = verification
             self.save(registry)
-        return {'platform': platform, 'entry': selected['id'], **verification}
+
+    def verify_entry(self, platform, entry=None, **kwargs):
+        canonical = self._canonical_platform(platform)
+        verifier = _load_verifier_module(canonical)
+        return verifier.verify(self, entry=entry, **kwargs)
+
+    def verify_minimax(self, entry=None, region='both', proxy=None):
+        """Backwards-compatible wrapper for verify_entry('minimax', ...)."""
+        return self.verify_entry('minimax', entry=entry, region=region, proxy=proxy)
 
 
-def keychain_self_test():
-    backend = MacKeychain()
-    service, account = PREFIX + '.self-test.' + uuid.uuid4().hex, 'temporary-test'
+def keychain_self_test(prefix=None):
+    resolved = resolve_prefix(prefix)
+    backend = MacKeychain(prefix=resolved)
+    service, account = resolved + '.self-test.' + uuid.uuid4().hex, 'temporary-test'
     value = secrets.token_urlsafe(32)
     backend.add(service, account, value)
     try:
@@ -290,7 +326,7 @@ def keychain_self_test():
             raise RuntimeError('Keychain roundtrip mismatch')
     finally:
         backend.delete_self_test(service, account)
-    return {'keychain_roundtrip': True, 'temporary_item_removed': True}
+    return {'keychain_roundtrip': True, 'temporary_item_removed': True, 'prefix': resolved}
 
 
 def main():
@@ -305,10 +341,15 @@ def main():
     choose = commands.add_parser('set-default')
     choose.add_argument('--platform', required=True)
     choose.add_argument('--entry', required=True)
-    verify = commands.add_parser('verify-minimax', help='Read-only task-list authentication, no generation')
+    verify = commands.add_parser('verify', help='Run pluggable read-only verifier for a platform')
+    verify.add_argument('--platform', required=True)
     verify.add_argument('--entry')
     verify.add_argument('--region', choices=['global', 'cn', 'both'], default='both')
     verify.add_argument('--proxy')
+    verify_mm = commands.add_parser('verify-minimax', help='Compatible alias for: verify --platform minimax')
+    verify_mm.add_argument('--entry')
+    verify_mm.add_argument('--region', choices=['global', 'cn', 'both'], default='both')
+    verify_mm.add_argument('--proxy')
     commands.add_parser('keychain-self-test')
     args = parser.parse_args()
     pool = Pool()
@@ -323,12 +364,14 @@ def main():
         result = pool.list_entries(args.platform)
     elif args.command == 'set-default':
         result = pool.set_default(args.platform, args.entry)
+    elif args.command == 'verify':
+        result = pool.verify_entry(args.platform, entry=args.entry, region=args.region, proxy=args.proxy)
     elif args.command == 'verify-minimax':
-        result = pool.verify_minimax(args.entry, args.region, args.proxy)
+        result = pool.verify_entry('minimax', entry=args.entry, region=args.region, proxy=args.proxy)
     else:
         result = keychain_self_test()
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if args.command == 'verify-minimax' and not any(item['authenticated'] for item in result['results']):
+    if args.command in ('verify', 'verify-minimax') and isinstance(result.get('results'), list) and not any(item.get('authenticated') for item in result['results']):
         return 1
     return 0
 

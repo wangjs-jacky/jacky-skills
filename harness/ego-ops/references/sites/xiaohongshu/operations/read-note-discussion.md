@@ -3,7 +3,7 @@ site: xiaohongshu
 operation: read-note-discussion
 title: 读取笔记正文与少量评论
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-21
 ---
 
 # 读取笔记正文与少量评论

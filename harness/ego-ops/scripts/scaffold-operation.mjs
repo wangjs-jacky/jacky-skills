@@ -1,10 +1,24 @@
 #!/usr/bin/env node
 
+import { realpathSync } from 'node:fs';
 import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+function safeRealpath(target) {
+    try {
+        return realpathSync(target);
+    } catch {
+        return resolve(target);
+    }
+}
+
+function isDirectExecution() {
+    if (!process.argv[1]) return false;
+    return safeRealpath(process.argv[1]) === safeRealpath(fileURLToPath(import.meta.url));
+}
+
+const SCRIPT_DIR = dirname(safeRealpath(fileURLToPath(import.meta.url)));
 const DEFAULT_ROOT = resolve(SCRIPT_DIR, '..');
 const VALID_RISKS = new Set(['low', 'medium', 'high']);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -241,7 +255,7 @@ async function scaffold(options) {
 
 export { isValidDate, normalizeSlug, parseArgs, scaffold };
 
-if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+if (isDirectExecution()) {
     try {
         await scaffold(parseArgs(process.argv.slice(2)));
     } catch (error) {

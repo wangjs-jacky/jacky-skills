@@ -17,6 +17,6 @@ avoid_when:
 
 | ID | operation 与用途 | use_when | avoid_when |
 | --- | --- | --- | --- |
-| `knowhow-ops.configure.apply-and-verify` | [应用配置并验证](operations/apply-and-verify.md)：完成必要设置与实际功能验收。 | 已有具体配置目标，需要在当前环境调通。 | 只有建议而未要求应用；变更会扩大到未授权账号或服务。 |
+| `knowhow-ops.configure.apply-and-verify` | [应用配置并验证](operations/apply-and-verify.md)：完成必要设置与实际功能验收。当前有安装、命令发现与后台接口的局部验证，完整流程待验收。 | 已有具体配置目标，需要在当前环境调通。 | 只有建议而未要求应用；变更会扩大到未授权账号或服务。 |
 
 密钥由当前账号池能力安全取用；不得进入共享配置示例、录屏或经验正文。任务收尾遵循[知识规范](../../knowledge-schema.md)。

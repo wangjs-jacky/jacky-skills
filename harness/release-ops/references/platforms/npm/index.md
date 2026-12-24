@@ -1,6 +1,6 @@
 ---
 platform: npm
-updated: 2026-10-15
+updated: 2026-12-18
 docs_checked: 2026-10-15
 ---
 
@@ -22,7 +22,7 @@ docs_checked: 2026-10-15
 | operation | status | last_verified | 文档 |
 | --- | --- | --- | --- |
 | configure-publishing | documented | — | [配置发布](operations/configure-publishing.md) |
-| publish-package | documented | — | [发布包](operations/publish-package.md) |
+| publish-package | verified | 2026-12-18 | [发布包](operations/publish-package.md) |
 | diagnose-publish-failure | documented | — | [排查失败](operations/diagnose-publish-failure.md) |
 
 ## 共享陷阱与来源
@@ -32,4 +32,4 @@ docs_checked: 2026-10-15
 - [Trusted publishing](https://docs.npmjs.com/trusted-publishers/)
 - [npm publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/)
 
-本次只核对上述机制，不将文档示例的 workflow、Node 版本或缓存偏好直接应用到所有项目。没有实际发布证据。
+文档机制核对日期仍为上面的 docs_checked；2026-12-18 真实发布及下载/安装证据仅覆盖 publish-package operation，不扩大为所有认证配置已验证。

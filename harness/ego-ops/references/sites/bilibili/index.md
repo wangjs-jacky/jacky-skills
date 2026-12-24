@@ -6,12 +6,14 @@ domains:
   - space.bilibili.com
 aliases:
   - Bilibili
-updated: 2026-11-25
+updated: 2026-12-24
 ---
 
 # bilibili
 
 ## 平台特征
+
+- 课堂课程先读 `read-course-detail`，核对价格、课时、目录与试看范围；普通视频与课堂课程的详情路径、定价及内容范围不同。
 
 - `www.bilibili.com` 承载视频、综合热门和视频排行榜；`search.bilibili.com` 承载关键词搜索；`space.bilibili.com` 承载 UP主主页、投稿、公开动态和合集。同一产品不按子域名拆站点。
 - 本轮在既有登录状态下验证公开页面读取，没有改变登录、关注、收藏或其他互动状态。未验证匿名访问或所有账号、分区和作品都可读取。
@@ -26,6 +28,9 @@ updated: 2026-11-25
 
 | 操作 | 标题 | 风险 | 最近验证 | 参考文档 |
 |---|---|---|---|---|
+| [read-course-detail](operations/read-course-detail.md) | 核对课程标题、发布者、页面价格、课时、试看范围与目录，不进入购买 | low | 2026-12-02 | [操作](operations/read-course-detail.md) |
+| [download-active-video-media](operations/download-active-video-media.md) | 采集当前公开视频音视频原轨 | medium | 2026-12-18 | [操作](operations/download-active-video-media.md) |
+| [download-active-video-audio](operations/download-active-video-audio.md) | 在当前作品和分P身份明确时，保存播放器已实际加载的唯一音轨，供授权的本地转写使用 | low | 2026-12-21 | [操作](operations/download-active-video-audio.md) |
 | [read-history-picks](operations/read-history-picks.md) | 从入站必刷栏目读取当前精选视频及来源 | low | 2026-11-25 | [操作](operations/read-history-picks.md) |
 | [read-weekly-picks](operations/read-weekly-picks.md) | 按页面实际期次读取每周必看，并切换往期内容 | low | 2026-11-25 | [操作](operations/read-weekly-picks.md) |
 | [read-collection-detail](operations/read-collection-detail.md) | 从查看更多进入单个合集详情，核对完整目录并改变显示顺序 | low | 2026-11-25 | [操作](operations/read-collection-detail.md) |
@@ -45,14 +50,14 @@ updated: 2026-11-25
 | [read-creator-dynamics](operations/read-creator-dynamics.md) | 在目标作者范围内读取公开动态卡片及发布时间 | low | 2026-11-25 | [操作](operations/read-creator-dynamics.md) |
 | [search-creator-content](operations/search-creator-content.md) | 使用作者空间内搜索限定当前UP主检索视频 | low | 2026-11-25 | [操作](operations/search-creator-content.md) |
 | [sort-creator-videos](operations/sort-creator-videos.md) | 按最多播放查看作者作品并核对排序后的列表 | low | 2026-11-25 | [操作](operations/sort-creator-videos.md) |
-| [read-creator-videos](operations/read-creator-videos.md) | 在同一UP主范围内读取公开视频标题与链接 | low | 2026-11-25 | [操作](operations/read-creator-videos.md) |
+| [read-creator-videos](operations/read-creator-videos.md) | 在同一UP主范围内读取公开视频标题与链接 | low | 2026-12-24 | [操作](operations/read-creator-videos.md) |
 | [read-creator-profile](operations/read-creator-profile.md) | 核对公开UP主身份、简介、统计字段及主页导航 | low | 2026-11-25 | [操作](operations/read-creator-profile.md) |
 | [read-comment-replies](operations/read-comment-replies.md) | 对明确的一条评论展开回复并读取实际子回复 | low | 2026-11-25 | [操作](operations/read-comment-replies.md) |
 | [sort-video-comments](operations/sort-video-comments.md) | 切换最热与最新评论入口，并验证实际列表变化 | low | 2026-11-25 | [操作](operations/sort-video-comments.md) |
-| [read-video-comments](operations/read-video-comments.md) | 从视频页面读取少量真实评论，保留线程和显示范围 | low | 2026-11-25 | [操作](operations/read-video-comments.md) |
+| [read-video-comments](operations/read-video-comments.md) | 从视频页面读取少量真实评论，保留线程和显示范围 | low | 2026-12-21 | [操作](operations/read-video-comments.md) |
 | [read-video-detail](operations/read-video-detail.md) | 在同一作品身份下读取标题、作者、发布时间、简介、标签与时长 | low | 2026-11-25 | [操作](operations/read-video-detail.md) |
 | [read-hot-search](operations/read-hot-search.md) | 从现有 Ego 页面读取 B站热搜词与页面标注的名次 | low | 2026-11-25 | [操作](operations/read-hot-search.md) |
-| [search-public-videos](operations/search-public-videos.md) | 在不改用户登录状态的前提下验证视频关键词搜索 | low | 2026-11-25 | [操作](operations/search-public-videos.md) |
+| [search-public-videos](operations/search-public-videos.md) | 在不改用户登录状态的前提下验证视频关键词搜索 | low | 2026-12-02 | [操作](operations/search-public-videos.md) |
 | [capture-video-source](operations/capture-video-source.md) | 在已验证的视频页面暂停自动播放并提取身份匹配的源信息 | medium | 2026-10-01 | [操作](operations/capture-video-source.md) |
 
 ## 站点级陷阱

@@ -5,7 +5,7 @@ domains:
 aliases:
 - ChatGPT
 - ChatGPT 图片
-updated: 2026-10-26
+updated: 2026-11-12
 ---
 
 # ChatGPT
@@ -19,6 +19,7 @@ updated: 2026-10-26
 
 | operation | intent | risk | last_verified | reference |
 | --- | --- | --- | --- | --- |
+| [inspect-navigation-controls](operations/inspect-navigation-controls.md) | 只读检查首页导航及会话菜单 | low | 2026-11-12 | [操作](operations/inspect-navigation-controls.md) |
 | [inspect-authenticated-home](operations/inspect-authenticated-home.md) | 读取已登录首页的可见就绪状态 | low | 2026-10-26 | [操作](operations/inspect-authenticated-home.md) |
 | generate-image-and-send-to-happy | 复用已登录 ChatGPT 的图片能力，生成图片并通过 Happy send_image 回传当前会话 | medium | 2026-09-10 | [说明](operations/generate-image-and-send-to-happy.md) |
 

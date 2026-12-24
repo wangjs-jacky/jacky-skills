@@ -2,10 +2,10 @@
 
 - system: execution
 - operation: diagnose-steer
-- status: historical
-- last_verified: none
+- status: verified
+- last_verified: 2026-12-20
 - risk: low
-- scope: 历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。
+- scope: 2026-12-20 核验新建 Antigravity 会话的真实加密端到端执行中插话链路及三项边界场景：metadata 上报 capabilities.steer=true、单回合单次/连续两次插话、同 clientMessageId 并发与回放幂等（底层仅一次 handoff 与单条落库）及不同载荷冲突拒绝、回合收尾前窗口平滑 handoff 与刚结束后过期 turnId 精确拒绝及后续回合存活、日志无异常且测试会话清理完毕；未覆盖浏览器 UI 按钮点击或实体手机交互。
 
 ## 目标
 
@@ -35,6 +35,6 @@ Web 更新不代表旧 worker 支持新协议；既有版本号可能对应不�
 
 ## 验证证据
 
-历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。 状态和日期只覆盖上面的 scope。来源、原记录状态及未覆盖项见[私有证据](../../../../local/systems/execution/operations/diagnose-steer.md)。last_verified 为 none；原记录中的成功日期只作为历史证据，不自动提升整条操作状态。
+2026-12-20：在最新升级的执行端新建专用 Antigravity 会话，通过加密 RPC 在 12 秒命令执行中途发送显式 steer 请求；确认受理与同 turnId 保持、命令不中断自然完成、最终回复包含命令输出与插话口令、回合状态由 running 正常收敛至 completed，并审计 worker/daemon/server 日志无异常且清理测试会话与进程。详细会话与回执见[私有证据](../../../../local/systems/execution/operations/diagnose-steer.md)；未覆盖浏览器 UI 点击及实体手机交互。
 
 执行后按[维护协议](../../../knowledge-maintenance.md)更新本操作及系统索引；未成功不刷新 last_verified。

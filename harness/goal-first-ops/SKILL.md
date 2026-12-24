@@ -1,6 +1,6 @@
 ---
 name: goal-first-ops
-description: "按 project → features 管理 Goal First 目标档案，接续并沉淀任务上下文；用户消息包含 GFT-{8位小写字母或数字} 任务标识时自动定位对应 task，无需显式调用。"
+description: "按 project → features 管理 Goal First 目标档案，统一增删改查任务、接续并沉淀任务上下文；用户消息包含 GFT-{8位小写字母或数字} 任务标识时自动定位对应 task，无需显式调用。"
 ---
 
 # Goal First OPS
@@ -14,17 +14,29 @@ description: "按 project → features 管理 Goal First 目标档案，接续�
 3. 读 feature 的 `index.md` 和本次必要的报告、需求及过程。feature 可包含分任务；其目录本身就是 Goal First 的目标工作区，不再外套 `workspace/`。
 4. 以当前用户指令、来源、版本、授权和实际证据复核记录。已有明确目标与执行授权继续有效；存储位置和记录维护不扩大业务权限。
 
+## 任务增删改查
+
+收到任务层面的新增、查询、修改或移除请求时，使用 [Task 操作](references/task-crud.md)中的 `scripts/tasks.mjs`。以实际 feature 路径和任务 ID 或完整目录名定位。移除任务时调用 `delete`，它会将任务移出 Paws 扫描的 `tasks/` 并维护导航和历史链接。任务正文及历史保留在同一 feature。操作前沿用目标确认、完整草案与执行选择规则。
+
+当项目小总管或执行会话需要按阶段自动拆解生成 `GFT-xxxxxxxx` 任务，或在上下文快爆时沉淀交接并换干净会话完成剩余工作，读取 [上下文溢出沉淀与接力协议](references/context-rollover.md)，通过 `scripts/rollover.mjs checkpoint|brief` 写入结构化交接块并生成接力简报；沉淀不改变未验证状态，也不扩大原授权。
+
 ## 目标内怎样保存
 
 - `index.md`：简短目标入口，优先指向核心报告、当前产物与接续依据；涉及开发时说明工程实际路径、当前源码入口及 Git 仓库或实际状态。简单目标可在本页记录共用背景。具体任务必须归入 feature 的 `tasks/`，单任务同样适用。按[任务归档与排序](references/ops-model.md#任务归档与排序)统一目录、标题和导航。
 - 核心报告：把问题、实际过程、发现、判断及适用条件讲清楚，是读者的主要阅读材料。
-- 需求、重要过程、设计、必要输入、交付快照与验收证据：按实际用途保存在同一 feature，文件存在后再建立导航。可持续开发的工程源码、依赖和构建工作目录必须置于独立工程目录，默认使用 Git 管理，不放入 `projects/`；目标只引用工程，不维护另一份开发副本。位置遵循用户的工程存储约定。
+- 需求、重要过程、设计、必要输入、交付快照与验收证据：按实际用途保存在同一 feature，文件存在后再建立导航。工程源码、依赖和构建工作目录放在 `projects/` 之外，目标引用工程。处于萌芽阶段的项目可使用共享私有临时仓，进入独立阶段后使用项目自己的 Git 仓库。按[项目工程的两个阶段](references/knowledge-schema.md#项目工程的两个阶段)和用户的存储约定落位。
   普通业务工程默认与 Skill 仓库分开；维护对象本身就是 Skill 仓库时沿用其既有工程位置，仍不把源码放进目标档案目录。
 
 - 可复用做法、失败与修复：在对应报告或目标内文档更新，不另建平行的 operations、local 或本机实例索引。
 - 不生成或依赖 `experience.local.md`、`instance.md`。本机路径和环境条件随所属目标记录；跨目标事实放项目入口，其他目标通过链接引用。
 
+独立项目的 GitHub 仓库地址在项目 `index.md` 的 YAML frontmatter 中维护可选 `github_url`，由目标和任务引用。字段取值和更新要求见[记录与写回协议](references/knowledge-schema.md#github-仓库字段)。
+
 完整职责和证据处理读[记录与写回协议](references/knowledge-schema.md)。必要的单 HTML、导出包或源码附件可作为标明版本的交付快照保留，不作为继续开发的位置；非开发目标不必建立工程。模板只是可选写法，不要求每个目标建立固定文件套餐。
+
+## 日常维护与任务复盘
+
+Goal First 的复盘整理能力使用原任务会话、过程与产物，沿用已有明确认可并绑定版本；状态与认可分开记录。Happy 展示原档案，不另建当前状态来源。任务 index 保留唯一 YAML status、交付块及带依据的复盘事件；修正进度可撤回。平时随任务事件维护，集中复盘支持整个项目或选中任务。只整理已有工作和列出缺口，不补做业务工作；具体读取当前安装 goal-first 的 references/retrospective.md，不在 OPS 复制另一套协议。
 
 ## 执行与接续
 

@@ -7,7 +7,7 @@
 | references/scenarios/index.md | 稳定场景、别名、入口 |
 | 各场景 index.md | 共用边界、operation 链接 |
 | operations/*.md | 判断步骤、成功标准和通用反例；不存个人授权 |
-| experience.local.md | 本机个人规则与证据的小型路由 |
+| local/index.md | 本机个人规则与证据的小型路由；按需进入场景 map 或规则记录 |
 | local/rules/<scenario>.md | 个人偏好、持续委托、动作授权和撤销记录 |
 | local/evidence/*.md | 脱敏证据定位及局部验证；不复制完整会话 |
 

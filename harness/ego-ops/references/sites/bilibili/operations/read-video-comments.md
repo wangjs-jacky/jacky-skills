@@ -3,7 +3,7 @@ site: bilibili
 operation: read-video-comments
 title: 读取视频评论正文
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-21
 ---
 
 # 读取视频评论正文

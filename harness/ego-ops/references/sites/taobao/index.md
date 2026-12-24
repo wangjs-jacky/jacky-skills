@@ -2,9 +2,14 @@
 site: taobao
 domains:
 - taobao.com
+- www.taobao.com
+- s.taobao.com
+- item.taobao.com
+- detail.tmall.com
 aliases:
-- 无
-updated: 2026-09-01
+- 淘宝
+- 天猫商品
+updated: 2026-12-02
 ---
 
 # taobao
@@ -17,7 +22,8 @@ updated: 2026-09-01
 
 | operation | intent | risk | last_verified | reference |
 | --- | --- | --- | --- | --- |
-| search-compare-products | 在不修改账号数据的前提下搜索商品并核验候选页的店铺、价格、评价与发货信息 | low | 2026-09-01 | [说明](operations/search-compare-products.md) |
+| [inspect-course-offer](operations/inspect-course-offer.md) | 读取单一课程商品的规格、主图承诺、交付图片、参数及评价，分清页面声明与文件验货 | low | 2026-12-02 | [操作](operations/inspect-course-offer.md) |
+| search-compare-products | 在不修改账号数据的前提下搜索商品并核验候选页的店铺、价格、评价与发货信息 | low | 2026-12-02 | [说明](operations/search-compare-products.md) |
 
 ## 站点级陷阱
 

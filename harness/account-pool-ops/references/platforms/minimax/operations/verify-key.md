@@ -14,7 +14,7 @@ last_verified: 2026-11-16
 ## 执行
 
 1. list --platform minimax查脱敏引用。
-2. verify-minimax --region both，每个选定区域只请求一次GET任务列表；代理用--proxy显式传入。不读取全部历史，不输出正文，不重定向转发凭据。
+2. 运行 `verify --platform minimax --region both`（兼容旧别名 `verify-minimax --region both`，底层由 `scripts/verifiers/minimax.py` 执行），每个选定区域只请求一次GET任务列表；代理用--proxy显式传入。不读取全部历史，不输出正文，不重定向转发凭据。
 3. 同时检查HTTP200、items结构和无API错误，成功入口写入该条目verification。某区401不自动删除或换Key。
 4. 网络错误只记错误类型，不新增定时探测；后续由用户动作或业务事件触发。
 

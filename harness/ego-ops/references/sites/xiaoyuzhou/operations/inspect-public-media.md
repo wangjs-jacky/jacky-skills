@@ -3,7 +3,7 @@ site: xiaoyuzhou
 operation: inspect-public-media
 title: 检查公开单集音频与字幕可见性
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-21
 ---
 
 # 检查公开单集音频与字幕可见性
@@ -41,3 +41,4 @@ last_verified: 2026-11-25
 ## 验证证据
 
 - 2026-11-25：真实 Ego 公开单集页显示播放器并暴露 M4A 音频源；转录启用字段为 true，但 transcript 仅含媒体标识，未发现 track、SRT/VTT 链接或网页字幕入口；仅验证检查能力，不标记字幕提取成功
+- 2026-12-21：真实 Ego 复核 4 期公开单集页（《乱翻书》280 期、《AI炼金术》、《42章经》、《硅谷101》E238），均在未登录态正常读取 `__NEXT_DATA__` / 播放器真实 M4A/MP3 音频源与页面已渲染听友评论区；`isTranscriptEnabled` 仍为 true 但无字幕正文，验证需下载公开音频后走本地离线转写而非抓取不存在的网页字幕

@@ -1,9 +1,9 @@
-# 系统索引约定
+# 系统索引格式
 
-路径：references/systems/<system>/index.md。一个稳定对象只有一个 system，环境/机器作为私有事实，不复制操作。
+公共路径：references/systems/<system>/index.md。分类主键 system，机器和环境条件进入私有资料。
 
-必需 Markdown 字段：system（与目录同名）、aliases（用于路由）。必需章节：系统共识、操作目录、共性陷阱、本机环境。
+字段：system 与目录相同；aliases 用于目标路由。章节：系统共识、操作目录、共性陷阱、本机环境。
 
-操作目录每行包含：目标／症状、operations/<slug>.md 链接、status、last_verified。必须与操作正文一致，不能把历史整理日期填作成功日期。系统共识只保存跨操作事实；操作独有异常留在 operation。
+操作目录包含目标、operations/<slug>.md 链接、status 和 last_verified；状态与日期只从对应 operation 同步。跨操作共识只在系统正文维护。
 
-local/systems/<system>/index.md 保存本机环境、核实方式与操作证据目录；真实值必须附核实日期和来源，不从历史“最新”推断。
+本机环境位于 local/systems/<system>/environment.md，保存必要环境事实、核实日期和来源，并链接公共系统及其操作证据。私有环境不再维护第二张操作状态表。

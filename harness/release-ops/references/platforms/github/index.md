@@ -1,6 +1,6 @@
 ---
 platform: github
-updated: 2026-11-06
+updated: 2026-12-24
 docs_checked: 2026-10-15
 ---
 
@@ -22,14 +22,17 @@ docs_checked: 2026-10-15
 | operation | status | last_verified | 文档 |
 | --- | --- | --- | --- |
 | rename-repository | verified | 2026-10-21 | [重命名仓库](operations/rename-repository.md) |
-| publish-repository | verified | 2026-10-20 | [首次发布仓库](operations/publish-repository.md) |
-| push-changes | verified | 2026-11-06 | [推送改动](operations/push-changes.md) |
-| merge-pr | verified | 2026-10-22 | [合并 PR](operations/merge-pr.md) |
-| publish-release | verified | 2026-10-17 | [发布 Release](operations/publish-release.md) |
+| publish-repository | verified | 2026-12-23 | [首次发布仓库](operations/publish-repository.md) |
+| delete-repository | verified | 2026-11-24 | [删除仓库](operations/delete-repository.md) |
+| push-changes | verified | 2026-12-24 | [推送改动](operations/push-changes.md) |
+| merge-pr | verified | 2026-12-24 | [合并 PR](operations/merge-pr.md) |
+| publish-release | verified | 2026-11-23 | [发布 Release](operations/publish-release.md) |
 
 ## 共享陷阱与来源
 
 仓库存在不证明本次提交已推送，tag 存在不证明附件完整。源码推送、合并和制品发布分别留证。代理或认证报错先核对当前配置；不要照历史经验清除用户全局代理。
+
+2026-11-07 实测：fork可被GitHub平台暂停全部工作流，即使仓库Actions权限API仍enabled=true、各workflow仍active。dispatch若返回422“Actions has been disabled for this repository”，需通过ego-ops/ego-browser核对目标仓库Actions页的平台提示；普通permissions API重复启用不能替代页面恢复入口。本次页面Actions Enabled后dispatch产生实际run，发布结果仍单独验证。
 
 - [gh repo create](https://cli.github.com/manual/gh_repo_create)
 - [gh pr merge](https://cli.github.com/manual/gh_pr_merge)

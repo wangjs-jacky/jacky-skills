@@ -45,7 +45,7 @@ last_verified: null
 
 ## 私有项目档案
 
-`experience.local.md` 只作小型索引，按需引用 `local/projects/<project>.md` 或已有工程 OPS 的相关记录。发布目标表包含平台、仓库/包/扩展身份、版本来源、分发渠道、工作流/脚本入口、触发方式、认证模式和凭据来源名称、对应 operation、证据位置与待办。
+`local/index.md` 只作小型路由，按需进入命中的 `local/maps/` 主题、`local/projects/<project>.md` 或已有工程 OPS 的相关记录。发布目标表包含平台、仓库/包/扩展身份、版本来源、分发渠道、工作流/脚本入口、触发方式、认证模式和凭据来源名称、对应 operation、证据位置与待办。
 
 源码和 workflow 仍维护实际实现。实例保存核对时间与引用，不能复制脚本长期维护。没有实例时先按当前项目定位，不阻塞公共知识读取，不预建空项目。
 

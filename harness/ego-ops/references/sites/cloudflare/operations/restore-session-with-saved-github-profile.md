@@ -3,7 +3,7 @@ site: cloudflare
 operation: restore-session-with-saved-github-profile
 title: 通过已保存GitHub身份恢复控制台登录
 risk: medium
-last_verified: 2026-10-25
+last_verified: 2026-11-07
 ---
 
 ## 目标
@@ -47,3 +47,5 @@ https://dash.cloudflare.com/login
 2026-10-19复验：同一授权排障空间使用保存身份恢复，目标Worker与zone只读DNS/路由成功，已上报干净控制台帧；无新授权或验证码。
 
 2026-10-25复验：保存的GitHub身份进入预期账户，目标账户首页与R2只读内容可用并上报验证帧；后续独立桶创建权限另见对应operation。未将Zero Trust的新增计费授权视为已批准。
+
+2026-11-07：同一数字空间通过已保存GitHub身份恢复登录，目标zone和本任务所需只读接口通过，干净DNS页面验证帧已上报。没有新授权或人工验证。

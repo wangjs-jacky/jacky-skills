@@ -10,4 +10,4 @@
 
 ## 决策点
 
-- [满额时选择旧预览替换](operations/replace-at-capacity.md)
+- [满额时选择旧预览替换](operations/replace-at-capacity.md)：最近验证2026-11-29，须继续读取活动个人授权，不能只读公共步骤。

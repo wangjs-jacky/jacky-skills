@@ -7,7 +7,7 @@
 | 能力命中与档案导航 | references/capabilities/index.md |
 | 能力共用事实、限制和操作目录 | references/capabilities/<capability>/index.md |
 | 一个用户目标的适用条件、做法及验收 | 能力下operations/<operation>.md |
-| 原始需求、执行状态、证据、实际配置与报告 | 已有Goal First目标；可选experience.local.md只保存定位入口 |
+| 原始需求、执行状态、证据、实际配置与报告 | 已有Goal First目标；可选的小型 `local/index.md` 只保存定位入口，再进入命中的 map 或服务档案 |
 
 共享文档不链接创建者的私有文件。私有入口可反向引用共享操作；已有目标中同一事实不另存一份实例状态。没有Goal First目标时按用户指定的唯一目标位置保存过程，首次可只记录定位信息，不为形式创建多层空目录。
 

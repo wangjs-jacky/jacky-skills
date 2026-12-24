@@ -6,7 +6,23 @@
 - 平台index维护共享事实和操作目录，operations记录目标/条件/方法/成功标准/坑/证据。
 - operation元数据：platform、operation、status、last_verified。documented和partial日期为空，目标真实完成才verified并填日期。
 - local/accounts.json只存Keychain服务引用、SHA-256指纹、默认/启用状态、时间和限定范围的鉴权结果，目录0700、文件0600；密钥正文只在系统安全存储。
-- experience.local.md及local保存本机实例与验证导航，不保存Key、Cookie、签名URL、完整任务列表或会话全文。
+- 本机数据按下表维护；experience.local.md只作兼容跳转。不得保存Key、Cookie、签名URL、完整任务列表或会话全文。
+
+## 私有数据与轻量日志
+
+| 位置 | 职责 | 维护方式 |
+| --- | --- | --- |
+| local/accounts.json、local/.lock | 当前账号元数据与原有写锁 | 固定路径、字段和权限沿用脚本契约；元数据是限定快照，不是历史日志 |
+| local/platforms/<platform>.md | 平台当前入口、鉴权边界和本机限制 | 按主题更新，不复制默认项、指纹或每轮结果 |
+| 所属操作目录/local/ | 新的就近日志 | 最近index.md说明位置，正文由执行方决定 |
+| local/calls.md | 已有历史台账 | 保留原记录，不扩建为日志总索引 |
+| local/records/ | 按平台或维护用途归属的原始证据 | 同一调用选择一份权威来源；保留失败、未知和恢复依据 |
+| local/history/ | 旧原文、整理及完整性清单 | 保留历史，不用整理日期冒充调用时间 |
+| local/index.md | 平台、当前档案与记录导航 | 仅在需要映射时读，不加载全部历史 |
+
+账号池自己的记录可由就近local承接；已有原任务或执行OPS的记录继续引用，避免复制两套。正文由执行方提供，结构脚本不读取或改写内容，也不做字段排除或脱敏。
+
+旧文件中的多次执行先按原文保留，可增加导航，不按文件日期拆成看似准确的新调用。旧路径兼容符号链接保留已知消费者，正文只在records或history中维护；移除兼容入口前核对引用。
 
 ## 每次写回
 
@@ -16,4 +32,6 @@
 
 ## 校验
 
-运行scripts/validate_registry.py检查路由、元数据、Keychain引用形状、文件权限和明显明文Key模式，运行官方Skill校验和scripts/test_account_pool.py。校验不调用生成API、不枚举Keychain；结构通过不证明账号或模型可用。
+日志准备只运行scripts/ensure-local.mjs，保证index.md、local目录及.gitignore规则存在，不验证日志字段、输入、结果阶段或任何正文内容。
+
+既有账号池测试、注册表校验和官方Skill结构检查是独立自检，不由日志准备脚本触发。operations/index.md是导航文件，不作为业务operation计数。

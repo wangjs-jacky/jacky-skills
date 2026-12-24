@@ -4,7 +4,7 @@ domains:
   - www.xiaoyuzhoufm.com
 aliases:
   - 小宇宙
-updated: 2026-11-25
+updated: 2026-12-21
 ---
 
 # xiaoyuzhou
@@ -17,7 +17,7 @@ updated: 2026-11-25
 
 | 操作 | 标题 | 风险 | 最近验证 | 参考文档 |
 |---|---|---|---|---|
-| [inspect-public-media](operations/inspect-public-media.md) | 核对公开单集播放器的音频地址和字幕正文可见范围 | low | 2026-11-25 | [操作](operations/inspect-public-media.md) |
+| [inspect-public-media](operations/inspect-public-media.md) | 核对公开单集播放器的音频地址和字幕正文可见范围 | low | 2026-12-21 | [操作](operations/inspect-public-media.md) |
 
 ## 站点级陷阱
 

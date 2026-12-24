@@ -32,7 +32,7 @@
 | 场景步骤、成功标准、适用/不适用与证据边界 | 对应 operation |
 | 跨类型的设计、统计、报告、资料提炼 | 对应 methods 文档，类型引用它 |
 | 原文身份/许可/摘录 | sources目录及包内许可；解释只保留在相应方法/operation |
-| 私有机器路径、原始证据位置映射 | ignored `experience.local.md` 与 `local/` |
+| 私有机器路径、原始证据位置映射 | ignored `local/`；需要映射时由小型 `local/index.md` 导航 |
 
 知识使用 `evidence_level: documented / partial / verified`，不使用任务调度状态。只有当前声明的目标全部成功标准确实完成，才写 `last_verified`。详见[知识协议](knowledge-schema.md)。源码/链接核对日期不等于业务成功日期。
 

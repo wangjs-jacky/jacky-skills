@@ -4,7 +4,7 @@ domains:
   - pfnededegaaopdmhkdmcofjmoldfiped
 aliases:
   - ZeroOmega
-updated: 2026-11-04
+updated: 2026-11-07
 ---
 
 # zeroomega
@@ -17,6 +17,7 @@ updated: 2026-11-04
 
 | 操作 | 标题 | 风险 | 最近验证 | 参考文档 |
 |---|---|---|---|---|
+| [bypass-private-host](operations/bypass-private-host.md) | 保留现有代理模式，仅让已授权 VPN 域名直连 | medium | 2026-11-07 | [操作](operations/bypass-private-host.md) |
 | [correct-websocket-proxy](operations/correct-websocket-proxy.md) | 定位普通网页正常但实时连接失败的默认代理协议错配并验证恢复 | medium | 2026-11-04 | [操作](operations/correct-websocket-proxy.md) |
 
 ## 站点级陷阱

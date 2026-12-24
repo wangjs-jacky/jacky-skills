@@ -1,8 +1,8 @@
 ---
 capability: installation
 operation: diagnose-version-conflict
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-11-07
 ---
 
 # 诊断版本与 PATH 冲突
@@ -29,3 +29,6 @@ last_verified: null
 ## 证据
 
 旧环境记录曾同时出现 PATH CLI 与桌面内置版本差异。本次只整理诊断方法，未重新盘点当前运行进程。
+
+
+2026-11-07 macOS隔离集成验证：pnpm启动的Node进程内spawn裸codex会优先选择工程node_modules/.bin，不等于交互shell的command -v。本轮依赖入口0.130停在dyld且没有输出，明确绝对入口0.166后同一真实模型文件修改测试退出0。只确认入口选择与恢复效果，没有据此断言dyld阻塞的系统根因。诊断时核对真实子进程可执行文件与版本，测试适配器允许调用方指定二进制；不升级或删旧运行时。具体代码与证据归Paws作品协作Task 2。

@@ -3,7 +3,7 @@ site: hotrepo
 operation: search-agent-skills
 title: 浏览与检索 Agent Skills 及单技能详情
 risk: low
-last_verified: 2026-12-07
+last_verified: 2026-12-14
 ---
 
 # 浏览与检索 Agent Skills 及单技能详情
@@ -50,3 +50,4 @@ last_verified: 2026-12-07
 ## 验证证据
 
 - 2026-12-07：Ego 实际验证 `https://hotrepo.ai/zh/agent-skills?area=ai-engineering--agent-frameworks`（60 条技能卡片）、在 `https://hotrepo.ai/zh/agent-skills` 用 `input.search-input` 搜索 `"PPT"`（原地命中 117 个并展示前 60 个），以及读取单技能详情页 `https://hotrepo.ai/zh/agent-skills/anthropics/skills/pptx`（确认场景说明、脚本安全须知、`npx skills add` 安装命令与 GitHub `SKILL.md` 直链）。
+- 2026-12-14：搜索“流程图”命中 25 个条目。打开 drawio 技能详情，读回适用场景、脚本提示与安装命令。页面提供多种助手选项，GitHub 直链指向 Cursor 子目录，选用前需按目标助手复核仓库目录。

@@ -11,7 +11,7 @@ summary: 区分缺概念、实例规律、领域地图还是可信事实。
 | ID | 操作与用途 | 何时读 | 避用条件 |
 | --- | --- | --- | --- |
 | thinking-ops.learn.two-layer | [双层解释法](operations/two-layer.md)：直觉接机制 | 概念或类比背后的机制不懂 | 要判断说法真假 |
-| thinking-ops.learn.reverse-engineer | [反向拆解](operations/reverse-engineer.md)：学可迁移规律 | 有优秀实例想学 | 没看材料却猜内部过程 |
+| thinking-ops.learn.reverse-engineer | [反向拆解](operations/reverse-engineer.md)：学可迁移规律；短循环动画先辨认载体与转变节点 | 有优秀实例想学 | 没看材料却猜内部过程 |
 | thinking-ops.learn.vertical-horizontal | [横纵分析法](operations/vertical-horizontal.md)：发展与统一比较 | 缺全景和替代对象 | 只需解释术语或核一项数据 |
 | thinking-ops.learn.fact-check | [事实核查](operations/fact-check.md)：核实和审推理 | 关键说法、样本或结论可疑 | 纯价值偏好无法判真假 |
 

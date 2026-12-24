@@ -3,7 +3,7 @@ site: bilibili
 operation: search-public-videos
 title: 用现有会话检索B站视频
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-02
 ---
 
 # 用现有会话检索B站视频
@@ -43,3 +43,4 @@ https://search.bilibili.com/all
 
 - 2026-11-24：AI视频工具关键词搜索返回五条视频链接；已有登录会话通过，匿名接口受阻。截图及摘要归原测试任务。
 - 同日 Web Search 新模块通过 Ego 复用已有会话，返回三条视频标题与规范链接，观察约 1.9 秒；本轮没有使用原生采集命令或匿名搜索接口。
+- 2026-12-02：本轮关键词视频搜索取得公开教程与独立的课堂课程卡片，截图上报成功；课堂商品的价格与目录另走 read-course-detail，不把课程卡片当免费视频。

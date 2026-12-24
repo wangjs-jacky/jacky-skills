@@ -3,7 +3,7 @@ site: xiaohongshu
 operation: search-public-notes
 title: 搜索并读取笔记卡片
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-21
 ---
 
 # 搜索并读取笔记卡片

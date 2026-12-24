@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate structure and metadata without reading Keychain secrets or calling APIs."""
+import importlib.util
 import json
 import re
 import stat
@@ -8,6 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 issues = []
+
+_pool_spec = importlib.util.spec_from_file_location('account_pool', ROOT / 'scripts/account_pool.py')
+_pool_module = importlib.util.module_from_spec(_pool_spec)
+_pool_spec.loader.exec_module(_pool_module)
 
 
 def fail(path, message):
@@ -46,7 +51,8 @@ for path in ROOT.rglob('*'):
             if ROOT not in resolved.parents or not resolved.exists():
                 fail(path, 'invalid relative reference')
 
-for operation in (ROOT / 'references/platforms').glob('*/operations/*.md'):
+operations = [path for path in (ROOT / 'references/platforms').glob('*/operations/*.md') if path.name != 'index.md']
+for operation in operations:
     text = operation.read_text(encoding='utf-8')
     if not text.startswith('---\n') or '\n---\n' not in text[4:]:
         fail(operation, 'missing metadata')
@@ -90,7 +96,7 @@ if registry.exists():
             if entry_id in ids or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}', entry_id):
                 fail(registry, 'duplicate or invalid entry id')
             ids.add(entry_id)
-            if entry.get('service') != 'com.jacky.account-pool-ops.' + platform + '.' + entry_id or entry.get('account') != 'api-key':
+            if entry.get('service') not in _pool_module.allowed_services(platform, entry_id) or entry.get('account') != 'api-key':
                 fail(registry, 'unexpected secure-store reference')
             if not re.fullmatch(r'[a-f0-9]{64}', entry.get('fingerprint', '')):
                 fail(registry, 'invalid fingerprint')
@@ -100,4 +106,4 @@ if registry.exists():
 if issues:
     print(json.dumps({'valid': False, 'issues': issues}, ensure_ascii=False, indent=2))
     raise SystemExit(1)
-print(json.dumps({'valid': True, 'operations': len(list((ROOT / 'references/platforms').glob('*/operations/*.md'))), 'entries': entry_count, 'secret_values_read': False}, ensure_ascii=False))
+print(json.dumps({'valid': True, 'operations': len(operations), 'entries': entry_count, 'secret_values_read': False}, ensure_ascii=False))

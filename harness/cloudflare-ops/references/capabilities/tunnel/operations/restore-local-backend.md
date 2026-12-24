@@ -25,6 +25,8 @@ last_verified: 2026-10-25
 
 ## 坑与恢复
 
+2026-12-16 核对 [Cloudflare 1033](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/)。先对照目标 connector 的退出日志、系统启动时间和进程托管配置，再独立检查网关监听。同机其他隧道存活不能证明目标入口可用。实际案例中关机时 connector 收到终止信号，重启后网关与 connector 均缺失。仅诊断，未复验恢复。
+
 只为隧道和网关安装自启会遗漏真正的应用。系统重启后两者仍可存活，而后端端口拒绝连接。进程管理配置保存、已加载、当前业务通过、未来重启恢复分别判断。
 
 SSH连接不稳定时先保留已经取得的源站证据；必要时使用已授权的跳板及固定主机身份，不放宽主机密钥校验，不根据设备在线标志断言SSH可用。

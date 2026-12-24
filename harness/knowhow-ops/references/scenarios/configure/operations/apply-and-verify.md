@@ -4,7 +4,7 @@ title: 应用配置并验证
 summary: 检查并保护现有配置，应用必要变更，从当前宿主和日常入口验证功能可用。
 scenario: configure
 operation: apply-and-verify
-status: documented
+status: partial
 last_verified: null
 use_when:
   - 用户要求实际配置软件、插件或相关连接。
@@ -49,4 +49,6 @@ avoid_when:
 
 ## 证据与可信度
 
-当前仅记录方法，未执行一个新的软件或插件配置任务。`last_verified` 保持 `null`；以后必须由当前环境核心动作通过，才能记录本 operation 验证成功。
+首次安装微信开发者工具的任务已完成签名校验、桌面启动及终端命令发现。小程序模板与样式通过自带编译器。首次登录窗口与 CLI 授权仍需真实交互，两类项目的模拟器运行待验收，保留 `last_verified: null`。首次安装时分别验证应用启动、命令发现、账号授权与项目运行。
+
+2026-11-26：Cage 的 macOS arm64 正式包已完成同版 SHA-256 校验、只读挂载、签名与公证检查、安装后签名复核；随包 Agent capabilities 与只读 doctor 可用。锁屏期间窗口为空内容，用户解锁后同一窗口的首次注册表单通过 AX 与截图验证，无需重装、重启或重新加载；具体灰屏根因未单独证实。安装目标已验收，账户、代理与虚拟机尚未配置，本完整配置 operation 仍为 partial。桌面验收先核对设备是否可交互，安装成功、后台就绪和界面成功分开留证；本机实例由私有索引导航。

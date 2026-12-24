@@ -1,8 +1,8 @@
 ---
 capability: configuration
 operation: configure-runtime
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-12-16
 ---
 
 # 修改运行配置
@@ -29,8 +29,14 @@ last_verified: null
 
 ## 证据
 
-基于 2026-10-15 官方配置资料及旧环境经验；本次未修改任何 Codex 运行配置。
+2026-10-15 的资料用于历史参考。2026-12-15 的验证只覆盖下文的本地 stdio MCP 配置。
 
 ## 宿主保留的 provider 名称与继承字段
 
 2026-11-05局部验证：集成宿主的私有账号home可能继承全局provider表。命令行覆盖端点并不会证明旧认证字段已消失，应比较有效配置中的字段名及期望值，避免打印认证值。保留既有账号隔离校验，在已授权目标内备份并移除冲突项，再分别验证新进程加载及真实请求。二进制目录名不等于实际版本。具体宿主、字段和证据归本机实例索引；本项不代表整个操作所有配置层都已完整验证，原状态保留。
+
+### 本地 stdio MCP 的保存和加载
+
+2026-12-15 在 macOS 的 Codex CLI 0.177.3 上验证了新增单项 stdio MCP 配置。使用绝对命令路径，保护备份，比较 TOML 解析结果并确认无关字段保持原样。用 mcp get 核对注册，随后新建临时 app-server 线程，依次检查 mcpServerStatus/list 和 mcpServer/tool/call。实测工具枚举与只读、短口令调用成功。既有会话未热加载，系统权限和上层手机业务链路分别验收。该证据仅覆盖 MCP 配置，不证明任何模型调用。
+
+2026-12-16 复验 macOS Codex CLI 0.177.3 的本地 stdio MCP 加载。以宿主 CLI 原生客户端建立临时 app-server 线程，分别在主目录和宿主实际工作目录验证工具发现和调用。应用截图与前一客户端结果逐字节相同。验证不触发模型回合，旧会话是否热加载、手机客户端是否选择同一工具需单独取证。

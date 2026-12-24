@@ -1,8 +1,8 @@
 ---
 capability: installation
 operation: install-upgrade
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-12-12
 ---
 
 # 安装或升级 Codex
@@ -26,9 +26,18 @@ last_verified: null
 ## 坑与恢复
 
 - `codex update` 并非对所有安装来源可用；失败时核对来源，不循环重装多个渠道。
-- 新链接不影响已启动进程；按宿主管理方式处理用户授权的重启。
+- 当配置引用了由桌面端或网关维护的外部 `model_catalog_json` 时，旧版 PATH CLI 可能在宿主 UI 中露出新模型，但发起请求时因低于模型 `minimal_client_version` 而被 ChatGPT 账号上游返回 400（`The '<model>' model is not supported when using Codex with a ChatGPT account.`）。先核对目录的 `minimal_client_version` 与实际 `codex --version`，再判断是否账号权限问题。
+- 独立版本目录若曾被原地覆盖（目录名版本与二进制 `--version` 不一致），带一致性校验的升级脚本会拒绝执行。可保留旧目录供运行中进程和回退使用，按原 npm 渠道并排安装匹配版本号的新目录后再原子切换软链接，并确认 `codex-code-mode-host` 与二进制同目录。
+- 新链接不影响已启动进程；按宿主管理方式处理用户授权的重启，已有会话需新建或重启进程才会生效。
 - 回退恢复原安装版本或链接与本次确实改动的配置，不删除其他程序或历史目录。
 
 ## 证据
 
-迁移自旧环境流程及 2026-10-01 私有升级记录，原日期保留在实例；2026-10-15 核对能力档案的官方来源。本次没有执行升级，不宣称新版本已运行。
+迁移自旧环境流程及 2026-10-01 私有升级记录，原日期保留在实例；2026-10-15 核对能力档案的官方来源。
+
+2026-12-12：按原 npm 独立发行目录渠道并排安装 `@openai/codex@0.177.3`（同目录含 `codex-code-mode-host`），原子切换 PATH 软链接（原 0.166.0 目录保留未删）。读回 `codex --version` 为 `0.177.3`，升级脚本只读检查 `up_to_date`，`codex doctor` 安装/配置/认证/WebSocket 检查通过，`codex app-server` `model/list` 暴露 `gpt-6.3-astra`；通过 PATH CLI 经现有网关完成 `gpt-6.3-astra`（`max`）只读文件工具往返，客户端退出 0 且网关两次对应请求均为 HTTP 200。已启动的旧宿主会话保留旧进程，未重启 daemon 或改动认证配置；本机路径与会话细节归私有记录。
+
+
+## 2026-11-19 Paws 内版本管理的边界
+
+Paws管理器从目标执行端实际PATH、可执行文件realpath与原安装源识别CLI；npm全局来源必须核对package元数据和真实目录，才能提供原渠道更新。自定义独立版本目录不按普通npm全局覆盖，也不把桌面应用版本当PATH CLI版本。开发工具pnpm exec可注入workspace .bin，测试探针应按真实宿主PATH复核；读取版本失败不等于未安装。此次仅完成Paws源码、自动回归和只读实际版本检查，没有升级Codex、替换daemon或验证新版本模型调用，不刷新升级成功日期。工程证据归Paws docs/validation/cycle-coding-agent.md。

@@ -5,7 +5,7 @@
 - 能力索引只保存 key、别名、问题和档案链接。
 - 能力档案保存边界、跨操作事实、限制及带日期的官方来源。
 - `operations/<operation>.md` 保存一个用户目标的前置条件、执行分支、成功标准、坑、证据与缺口。
-- `experience.local.md` 是小型私有索引，实际账号、机器、配置源路径和证据位置进入 ignored 的 `local/`。不复制共享正文，不保存任何凭据值。
+- `local/index.md` 是小型私有路由，按主题 map 或实例档案进入 ignored 的 `local/`；实际账号、机器、配置源路径和证据位置保存在各自记录。不复制共享正文，不保存任何凭据值。
 
 能力元数据：`capability`、`updated`、`docs_checked`。操作元数据：`capability`、`operation`、`status`、`last_verified`。key 使用 kebab-case，并与目录名一致。
 

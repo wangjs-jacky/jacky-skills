@@ -1,8 +1,8 @@
 ---
 platform: npm
 operation: publish-package
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-12-18
 ---
 
 # 发布精确版本的 npm 包
@@ -33,4 +33,8 @@ last_verified: null
 
 ## 证据与边界
 
-依据 2026-10-15 官方 npm 文档，尚无本操作的完整运行证据。项目历史成功日期只保留在对应实例，不迁移为本次成功。按[写回协议](../../../knowledge-schema.md)维护。
+2026-12-18，标签触发的 CI 正式发布完成。若身份验证预演临时改写版本号，可另用待发布版本运行 `npm pack --dry-run --json`，保存文件列表与完整性摘要。此次已比对正式下载包与实际版本的预演摘要、逐文件内容和全新安装结果。曾观察到精确版本与 latest 已更新，下载地址仍短暂返回 404，因此需分别核实元数据与下载。
+
+2026-11-22：既有 CI 已执行真实 stable 发布；精确版本、latest、下载 tarball 的完整 SHA-512、上传日志 SHA-1 与干净安装版本均一致。上传命令成功后 npm 曾明确返回平台处理中，目录和 tarball 暂不可见；最终公开可下载后才记发布完成。具体项目与运行回执归私有项目档案。按[写回协议](../../../knowledge-schema.md)维护。
+
+上传收到“package is being processed”时，保留原版本与发布回执，核对 registry 的精确版本、dist-tag 和真实下载；不要因暂时404盲目重复上传或改用新版本。命令成功不等于公开分发完成。

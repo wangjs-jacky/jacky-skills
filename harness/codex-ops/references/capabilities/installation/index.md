@@ -12,7 +12,7 @@
 ## Operations
 
 - [安装或升级](operations/install-upgrade.md)
-- [诊断版本冲突](operations/diagnose-version-conflict.md)
+- [诊断版本冲突](operations/diagnose-version-conflict.md)：2026-11-07复核pnpm子进程入口与显式二进制选择
 - [迁移环境](operations/migrate-environment.md)
 
 ## 来源

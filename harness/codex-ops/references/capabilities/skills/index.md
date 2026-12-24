@@ -12,9 +12,19 @@
 
 ## Operations
 
-- [安装与同步](operations/install-sync.md)
+- [安装与同步](operations/install-sync.md)，含本机用户级快照、宿主发现与离线依赖核对。
 - [发现与触发排障](operations/diagnose-discovery.md)
+- [带远程 MCP 的插件接入](../configuration/operations/connect-remote-mcp.md)：插件附带 Skill 时复用原生安装，分别验收发现、授权与业务调用。
 
 ## 来源
 
 2026-10-15 阅读 [Build skills](https://learn.chatgpt.com/docs/build-skills)。本机旧环境中曾有将目录别名误写成固定路径的案例，具体路径留私有实例。
+
+
+## 模型 API 与运行时的技能边界
+
+2026-11-07官方文档核对（documented，无本轮运行验收）：
+
+- 单独调用模型API不会自动发现调用方电脑的Skills。技能目录发现、按需读指令及脚本执行由宿主/运行时及其权限决定；自建工具循环可以显式接入技能，不把“API调用”解释为永久不支持Skills。
+- Codex SDK/app-server可供程序控制Codex Agent；技能可见性仍受工作目录、配置目录和权限影响。SDK名称不证明调用的只是模型，也不证明整个用户环境都继承。
+- 当前[Skills文档](https://learn.chatgpt.com/docs/build-skills)仍说明先提供名称/描述，再按需读取完整指令。[Codex SDK](https://learn.chatgpt.com/docs/codex-sdk)与[App Server](https://learn.chatgpt.com/docs/app-server)说明程序化本地Agent接入；具体宿主启动与延迟证据归宿主OPS。

@@ -18,10 +18,17 @@
 
 ## Operations
 
+- [接入远程 MCP 与插件](operations/connect-remote-mcp.md)：区分持久配置、原生发现、OAuth 和业务调用；HotRepo 的 DCR、异机回调和一次业务查询已验证，其他宿主热加载单独判断。
+
+- [通过 Magpie 使用已授权的订阅模型](operations/connect-magpie-subscription.md)：原生 Codex 的持久配置、网关版本与真实工具调用验证；2026-11-27指定6.2-Astra的原生工具往返及精确gateway结果通过。
+
 - [修改运行配置](operations/configure-runtime.md)
-- [维护全局 AGENTS](operations/maintain-global-instructions.md)，2026-11-25 复核思维 OPS 授权段落、私有备份、同源入口与当前 Happy 会话加载。
-- [诊断配置加载](operations/diagnose-config-loading.md)：独立fresh任务的单次覆盖、精确线程读回，以及resume显式策略的有限验证；不把局部成功升级为通用诊断闭环。
+- [接入生命周期 Hook 观测](operations/observe-lifecycle-hooks.md)：默认observe、无j-skills依赖；2026-12-04双端配置已保存，Codex只读hooks/list发现5个入口但尚未信任；真实触发未验，保持partial。
+- [维护全局 AGENTS](operations/maintain-global-instructions.md)，含私有备份、增量合并、新进程提示与当前会话加载核对。
+- [诊断配置加载](operations/diagnose-config-loading.md)：独立fresh任务、resume显式策略及托管 app-server 的启动/项目配置分层；2026-11-26 补充 headless Schema 与 JSONL ErrorItem 边界、外部材料和工具审计；局部请求成功不代替完整业务验收。
 
 ## 来源
 
 [Config basics](https://learn.chatgpt.com/docs/config-file/config-basic)、[Advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)、[Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)、[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)。这些事实不证明具体宿主已加载新配置。
+
+- [本机原生线程配置ACK](local/records/native-thread-settings-ack-20261129.md)：2026-11-29，loaded thread 的重复 resume 旧ACK已复现；原生 settings/update 后严格读回、独立合成历史与无业务回合方法验收通过；同版已移除 on-failure，旧自动审批必须明确拒绝，后续产品补修尚未发布。

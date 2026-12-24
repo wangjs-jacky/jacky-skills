@@ -1,8 +1,8 @@
 ---
 capability: connectivity
 operation: diagnose-proxy
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-12-03
 ---
 
 # 诊断代理与连接阶段
@@ -39,4 +39,6 @@ last_verified: null
 
 ## 证据
 
-来自旧环境 2026-09-02 代理继承记录及 2026-10-13 延迟记录，项目专属测量仍由原工程记录维护。本次没有改变代理或执行网络测速。
+来自旧环境 2026-09-02 代理继承记录及 2026-10-13 延迟记录，项目专属测量仍由原工程记录维护。
+
+2026-12-03：定位多会话 Codex 持续报错与 600s 超时源于本地 HTTP 代理的上游源站失效（回源 526），而非 Codex 安装或账号认证异常；恢复上游源站并切回源后，复用同一本地代理与宿主 HTTP provider 参数完成真实短轮模型回复，具体实例与私有证据归宿主执行 OPS 任务记录。

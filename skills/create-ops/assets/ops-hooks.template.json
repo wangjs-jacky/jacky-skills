@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "ops": "example-ops",
+  "mode": "observe",
+  "watchTools": ["mcp__example__perform_action"],
+  "requireRead": "SKILL.md",
+  "experiencePaths": ["references/"],
+  "preHint": "先读取对应 OPS，再按当前目标渐进读取经验。",
+  "stopHint": "请按实际证据核对经验写回；没有写入信号不等于必然遗漏。"
+}

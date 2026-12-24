@@ -99,6 +99,50 @@ class PoolTests(unittest.TestCase):
             self.pool.import_key('minimax', 'synthetic-key-one')
         self.assertFalse(self.pool.path.exists())
 
+    def test_default_prefix_is_generic_and_legacy_entries_remain_readable(self):
+        secret = 'synthetic-generic-prefix-key'
+        self.pool.import_key('tavily', secret)
+        registry = self.pool.load()
+        entry = registry['platforms']['tavily']['entries'][0]
+        self.assertEqual(entry['service'], 'account-pool-ops.tavily.primary')
+
+        # Existing legacy Keychain entries from earlier prefix still read cleanly
+        legacy_secret = 'synthetic-legacy-prefix-key'
+        legacy_service = 'com.jacky.account-pool-ops.minimax.primary'
+        self.backend.add(legacy_service, 'api-key', legacy_secret)
+        registry['platforms']['minimax'] = {
+            'default': 'primary',
+            'entries': [{
+                'id': 'primary',
+                'service': legacy_service,
+                'account': 'api-key',
+                'fingerprint': module.fingerprint(legacy_secret),
+                'enabled': True,
+                'stored_at': module.now(),
+                'verification': None,
+            }],
+        }
+        self.pool.save(registry)
+        self.assertEqual(self.pool.get_secret('minimax'), legacy_secret)
+        # Re-importing the exact same secret detects duplicate even across legacy prefix
+        dup = self.pool.import_key('MinMax', legacy_secret)
+        self.assertTrue(dup['duplicate'])
+
+    def test_dynamic_aliases_loaded_from_platform_index(self):
+        aliases = module.load_platform_aliases()
+        self.assertEqual(module.canonical_platform('MinMax', aliases), 'minimax')
+        self.assertEqual(module.canonical_platform('Jev', aliases), 'typesafe')
+        self.assertEqual(module.canonical_platform('自建网关', aliases), 'sub2api')
+        self.assertEqual(module.canonical_platform('Tripo3D 官方', aliases), 'tripo')
+        self.pool.import_key('Jev', 'synthetic-typesafe-key')
+        self.assertEqual(self.pool.get_secret('typesafe'), 'synthetic-typesafe-key')
+
+    def test_pluggable_verifier_loader_and_missing_platform_error(self):
+        verifier = module._load_verifier_module('minimax')
+        self.assertTrue(callable(verifier.verify))
+        with self.assertRaisesRegex(ValueError, 'no built-in read-only verifier'):
+            self.pool.verify_entry('tavily')
+
 
 if __name__ == '__main__':
     unittest.main()

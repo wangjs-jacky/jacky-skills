@@ -1,8 +1,8 @@
 ---
 capability: usage
 operation: query-quota
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-11-23
 ---
 
 # 查询并解释 Codex 剩余额度
@@ -30,3 +30,5 @@ last_verified: null
 ## 证据
 
 2026-10-15 仅阅读现有脚本，没有运行额度查询。旧项目多账号额度归因经验保留在工程历史，不自动升级为本操作的完整验证。
+
+2026-11-23：已在隔离根和默认目录各读取一次原生 Codex 日志。依据实际 windowMinutes 识别周窗口，分别核对观测时间与重置时间。任务区间的周额度变化用同来源、同一周窗口的前后快照近似描述。前后差值覆盖该额度池的同期活动。独立 ephemeral 请求若只保留最终 token 汇总，超时请求与各请求周额度归因需要额外回执。私有基准记录保存具体口径与观测。

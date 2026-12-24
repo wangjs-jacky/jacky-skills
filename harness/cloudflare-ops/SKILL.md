@@ -20,7 +20,7 @@ description: "Cloudflare 开发与运维经验库：按能力与常用 operation
 | 能力路由 | [能力索引](references/capabilities/index.md) | 能力 key、别名、适用问题 |
 | 能力档案 | `references/capabilities/<capability>/index.md` | 能力边界、套餐与后端、限额单位/周期/超限行为、官方来源 |
 | 常用场景 | 能力目录下的 `operations/<operation>.md` | 前置状态、设计与执行、坑与恢复、成功标准、证据 |
-| 本机实例 | `experience.local.md` → `local/applications/<app>.md` | 账户、环境、脚本与绑定映射、证据路径、待办；引用共享 operations |
+| 本机实例 | `local/index.md` → 命中的 map 或 `local/applications/<app>.md` | 账户、环境、脚本与绑定映射、证据路径、待办；引用共享 operations |
 
 不按应用复制平台规则，不按环境复制 operations。只为实际场景增加操作；多个操作共同需要的事实提升到能力档案。实例索引缺失时可正常使用共享知识，不预建空应用。
 
@@ -36,7 +36,9 @@ description: "Cloudflare 开发与运维经验库：按能力与常用 operation
 
 ## 渐进读取与执行
 
-1. 从当前 Skill 的实际位置推导根目录。若存在，先读小型 `experience.local.md` 实例索引。
+本机经验首次读取只展开 1 个 `local/index.md`、1 个命中 map 和最多 3 条正文，正文合计不超过 32 KiB；已有明确实例路径时直接读该档案。历史迁入沿用原验证日期，原文归档只在恢复或溯源时打开。
+
+1. 从当前 Skill 的实际位置推导根目录。需要应用映射时读小型 `local/index.md` 实例索引，再进入命中的 map 或应用档案。
 2. 读[能力索引](references/capabilities/index.md)，命中本次涉及的能力；再读对应能力档案和目标 operation。跨能力场景仅补读确实涉及的档案，不扫描整个知识库。
 3. 只有定位具体应用时，才读取其本机实例；以当前账户、环境、脚本、namespace、绑定、套餐和存储后端复核旧记录。
 4. 涉及额度或价格决策时查当前官方来源；能力档案中的日期是上次核对时间，不是永久保证。不能取得最新文档时注明未复核，不以旧数值决定升降级或付费。
@@ -57,3 +59,15 @@ description: "Cloudflare 开发与运维经验库：按能力与常用 operation
 - 写回后运行 `node <skill-root>/scripts/validate-knowledge.mjs`，处理结构错误，再声明沉淀完成。校验器不核对 Cloudflare 运行态、不证明无轮询。
 
 自动写回仅修改本次知识，不自动提交、推送或部署。叙述、进度和脚本输出使用中文，代码标识符保留原样。
+
+## 准备就近记录目录
+
+先复用原任务或领域已有的权威记录；本 OPS 确需新增轻量日志时，放在所属操作或主题目录的 `local/`，由该目录的 `index.md` 导航，不建日志总索引。
+
+从本 Skill 实际根目录执行，参数换成当前操作所在目录：
+
+```bash
+node scripts/ensure-local.mjs references/capabilities/workers/operations
+```
+
+脚本仅补缺失的 `index.md`、`local/` 和根 `.gitignore` 的忽略规则；已有索引和日志保持原样，不读取或校验日志正文。首次启用时，由执行方在就近索引补充同级 `local/` 的说明，必要时在父索引加一行入口；正文仍由执行方写入。已有配置、资源库和历史记录保留原位。

@@ -2,10 +2,10 @@
 
 - system: execution
 - operation: publish-package
-- status: historical
-- last_verified: none
+- status: verified
+- last_verified: 2026-11-22
 - risk: high
-- scope: 历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。
+- scope: 2026-11-22正式npm稳定版本、标签、下载完整性及干净安装已验证，两台授权macOS执行端更新和新会话Fast实际参数/完成状态通过；独立SDK未发布，旧worker不热升级。
 
 ## 目标
 
@@ -38,3 +38,5 @@
 历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。 状态和日期只覆盖上面的 scope。来源、原记录状态及未覆盖项见[私有证据](../../../../local/systems/execution/operations/publish-package.md)。last_verified 为 none；原记录中的成功日期只作为历史证据，不自动提升整条操作状态。
 
 执行后按[维护协议](../../../knowledge-maintenance.md)更新本操作及系统索引；未成功不刷新 last_verified。
+
+2026-11-22：本次CLI正式发布及两机升级、真实Fast对话验收已完成；精确版本、源码、机器和边界统一归[私有操作证据](../../../../local/systems/execution/operations/publish-package.md)。

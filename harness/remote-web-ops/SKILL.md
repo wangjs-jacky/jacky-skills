@@ -13,8 +13,10 @@ description: "Use when deploying or exposing a Web service on a remote host, or 
 
 ## 按目标读取
 
+本机经验首次读取只展开 1 个 `local/index.md`、1 个命中 map 和最多 3 条正文，正文合计不超过 32 KiB；已有明确实例路径时直接读该档案。历史迁入沿用原验证日期，原文归档只在恢复或溯源时打开。
+
 1. 从当前 Skill 的实际目录读取[能力索引](references/capabilities/index.md)，命中本次能力，再读其档案和目标 operation。首次分类或遇到归属问题时读[模型](references/ops-model.md)，不扫描整库。
-2. 需要定位已有服务时读取可选的 experience.local.md 小型入口；项目过程和证据仍在原 Goal First 目标，不复制当前状态。
+2. 需要定位已有服务时读取可选的小型 `local/index.md`，再进入命中的 map 或服务定位记录；项目过程和证据仍在原 Goal First 目标，不复制当前状态。
 3. 核对服务版本、实际运行入口、客户端和授权。缺少经验时按当前事实探索；同一任务可以涉及多个能力，整体过程只记在目标中。
 
 | 目标 | capability | 优先操作 |

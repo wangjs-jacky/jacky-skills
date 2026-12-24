@@ -4,7 +4,7 @@ domains:
 - www.xiaohongshu.com
 aliases:
 - 无
-updated: 2026-11-25
+updated: 2026-12-21
 ---
 
 # xiaohongshu
@@ -20,11 +20,11 @@ updated: 2026-11-25
 | operation | intent | risk | last_verified | reference |
 | --- | --- | --- | --- | --- |
 | [inspect-author-profile](operations/inspect-author-profile.md) | 通过真实笔记作者入口核对简介、作品列表和同主题内容来源 | low | 2026-11-25 | [操作](operations/inspect-author-profile.md) |
-| [read-note-comments](operations/read-note-comments.md) | 读取当前笔记的评论及可展开回复，并提炼有来源的疑问与反馈 | low | 2026-11-25 | [操作](operations/read-note-comments.md) |
+| [read-note-comments](operations/read-note-comments.md) | 读取当前笔记的评论及可展开回复，并提炼有来源的疑问与反馈 | low | 2026-12-21 | [操作](operations/read-note-comments.md) |
 | [read-note-details](operations/read-note-details.md) | 从当前真实笔记取得标题、作者、正文和按顺序核对的配图 | low | 2026-11-25 | [操作](operations/read-note-details.md) |
 | [filter-and-sort-notes](operations/filter-and-sort-notes.md) | 通过网页可见条件缩小笔记类型、排序与发布时间，并核对实际结果 | low | 2026-11-25 | [操作](operations/filter-and-sort-notes.md) |
-| [read-note-discussion](operations/read-note-discussion.md) | 从真实笔记正文和当前已加载评论提取有来源的讨论证据 | low | 2026-11-25 | [操作](operations/read-note-discussion.md) |
-| [search-public-notes](operations/search-public-notes.md) | 在Ego已有会话中按关键词读取少量真实笔记结果 | low | 2026-11-25 | [操作](operations/search-public-notes.md) |
+| [read-note-discussion](operations/read-note-discussion.md) | 从真实笔记正文和当前已加载评论提取有来源的讨论证据 | low | 2026-12-21 | [操作](operations/read-note-discussion.md) |
+| [search-public-notes](operations/search-public-notes.md) | 在Ego已有会话中按关键词读取少量真实笔记结果 | low | 2026-12-21 | [操作](operations/search-public-notes.md) |
 | [compare-design-intent](operations/compare-design-intent.md) | 从作品原笔记核实产品用途、用户与作者解释，区分视觉推断 | low | 2026-11-15 | [操作](operations/compare-design-intent.md) |
 | [study-illustrated-tutorial](operations/study-illustrated-tutorial.md) | 从公开教程的正文与有序画廊提炼有证据的设计方法 | low | 2026-11-15 | [操作](operations/study-illustrated-tutorial.md) |
 | [find-creator-in-favorites](operations/find-creator-in-favorites.md) | 依据收藏中的作者与主页简介定位相关资料或记忆中的内容创作者 | low | 2026-11-25 | [操作](operations/find-creator-in-favorites.md) |

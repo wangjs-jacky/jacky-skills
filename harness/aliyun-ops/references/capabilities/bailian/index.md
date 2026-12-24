@@ -1,7 +1,7 @@
 ---
 capability: bailian
-updated: 2026-10-24
-docs_checked: 2026-10-24
+updated: 2026-11-24
+docs_checked: 2026-11-24
 ---
 
 # 百炼模型服务
@@ -17,6 +17,10 @@ OpenAI 兼容文本向量接口使用 `/compatible-mode/v1/embeddings`。北京�
 ## 限制与额度
 
 2026-10-24 核对官方文本向量文档：`text-embedding-v4` 默认 1024 维，可选 64–2048 维；单批最多 10 条，每条最多 8192 tokens。北京公开原价为输入 0.5 元/百万 tokens；这是公开价格，账号免费额度与有效配额须另外读回，不能保证免费。
+
+2026-11-25（北京时间）复核华北 2（北京）文本向量同步公开价，`text-embedding-v4` 为 0.50 元/百万输入 tokens，`qwen3.7-text-embedding-flash` 为 0.125 元/百万输入 tokens。调用文本向量 API 时，应用负责存储向量和查询索引。[百炼模型价格](https://help.aliyun.com/zh/model-studio/model-pricing)
+
+同日核对百炼托管知识库的公开计费。标准版按 0.03 元/库/小时收取规格费，连续运行 30 天为 21.60 元/库，向量与排序等模型调用费用另计。用当前账号与地域的实际账单验证费用。[知识库计费](https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base)
 
 不需要为一次文本向量调用购买 ECS、Coding Plan 或 Token Plan。若需开通新服务或购买资源，以本次用户授权和当前页面条款为准。
 

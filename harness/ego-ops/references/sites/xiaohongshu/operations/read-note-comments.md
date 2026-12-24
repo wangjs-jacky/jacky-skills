@@ -3,7 +3,7 @@ site: xiaohongshu
 operation: read-note-comments
 title: 读取主评论与楼中楼回复
 risk: low
-last_verified: 2026-11-25
+last_verified: 2026-12-21
 ---
 
 # 读取主评论与楼中楼回复

@@ -10,7 +10,9 @@ ego_site: xueqiu
 
 ## 按目标选择
 
-当前已登记 read-public-community-and-hot-stocks。股票报价与私有帖子检索接口不作为稳定官方集成；问当前热门讨论时先用已有 Ego 社区/热股路径。
+- 问当前市场热门讨论或热股榜时，走 Ego 的 `read-public-community-and-hot-stocks`。
+- 研究具体个股的实时估值快照、高讨论度「热帖」、长文专栏与球友评论区时，走 Ego 的 `read-stock-hot-discussions`（按 `https://www.xueqiu.com/S/<EXCHANGE><CODE>` 直达个股页）。
+- 股票报价与私有帖子检索接口不作为稳定官方集成；网页未登录即可读取首屏热帖及详情页正文与首屏评论。
 
 ## 浏览器目录来源
 

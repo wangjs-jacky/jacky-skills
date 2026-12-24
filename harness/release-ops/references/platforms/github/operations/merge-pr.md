@@ -2,7 +2,7 @@
 platform: github
 operation: merge-pr
 status: verified
-last_verified: 2026-10-22
+last_verified: 2026-12-24
 ---
 
 # 合并指定 PR
@@ -14,6 +14,8 @@ last_verified: 2026-10-22
 ## 前置条件与授权
 
 已有本次合并授权，目标 PR 唯一。读[平台档案](../index.md)，核对 repo、base/head、head SHA、改动范围、当前必需检查、审阅和合并策略。
+
+按当前用户决定及项目规则判断合并文案是否需另行审阅。已有同范围授权允许 Agent 自拟文案并完成发布时，拟定准确标题/正文后直接推进，不为文案措辞或“是否继续”重复询问。历史案例中的“维护者批准确切文案”仅描述当时事实，不新增通用审批门槛；不得据此伪写本次已逐字批准。必要检查、分支保护、工具强制批准与用户明确要求的人工验收仍须满足。
 
 ## 流程与检查点
 
@@ -31,12 +33,42 @@ last_verified: 2026-10-22
 
 head 变化后重新检查新增差异。冲突按已授权任务处理，不能通过管理员绕过、force push 或删除分支掩盖。合并完成不自动授权清理远端分支、发布制品或重启服务。
 
+新PR没有任何检查时，不能把空列表当作全绿。核对触发路径、同仓身份、Actions权限和工作流状态，平台页面无fork暂停后，在原发布恢复范围内可对同PR常规关闭再打开一次，随后核对新事件实际生成的run和精确head；不改CI门禁或制造空提交。2026-12-03实测该动作恢复了类型检查与预览构建，全部适用检查完成后再正常合并；最初未触发的具体原因未确认。按commit查询run列表也可能延迟，应结合提交的check-runs和直接run ID复核，不能仅由空列表断言未触发。
+
+同时先核对GitHub官方状态。2026-12-03另一次任务在正常重开后仍没有head或merge ref的check suites/runs，官方报告Actions/Webhooks重大故障，并明确部分workflow会延迟或无法启动。此时保留已审source和PR等待平台恢复，不把“重开动作完成”说成“CI恢复触发”，也不把零run称作runner排队。该次发布未完成，不新增故障恢复成功日期；官方状态与当前PR的实际run仍分别验证。
+
 ## 证据与边界
 
 2026-10-15：真实 PR 的 8 项现有 CI 检查全部成功后，使用 `--squash --match-head-commit` 合入用户指定的主分支；读回 PR 为 MERGED，并通过远端 fetch 确认主分支包含合并提交。本例没有额外 base 变化，合并后的文件树也与核对过的 head 一致。
 
 2026-10-17：维护者确认具体标题与正文、所有测试检查完成后，绑定已核对head执行普通squash合并。读回MERGED及合并提交，根工作区仅以fast-forward同步干净main；合并结果的文件树与原head完全一致。没有管理员绕过、强推、auto-merge或工作区清理；Web与OTA的后续发布结果单独核验。
 
-验证范围为本次普通 squash 合并；未使用管理员绕过，不覆盖 merge queue 或其他合并策略。具体 PR、原 head、合并 SHA 和检查记录保存在私有实例，按[写回协议](../../../knowledge-schema.md)维护。
+验证范围为普通 squash 和 merge commit 合并；未使用管理员绕过，不覆盖 merge queue 或其他合并策略。具体 PR、原 head、合并 SHA 和检查记录保存在私有实例，按[写回协议](../../../knowledge-schema.md)维护。
 
 2026-10-18：在共享脏工作区之外仅整理授权 Skill 与索引条目，八项 CI 通过后绑定已审阅 head 执行 squash；读回 MERGED 并 fetch 核对主分支文件一致。原共享工作区保留，未强行切换或覆盖其未提交内容。
+
+2026-11-06：已审查head绑定squash合并，读回MERGED并fetch确认目标分支与审阅文件一致；后续主线CI与实际业务生产验收分别完成，保留原脏工作区。具体标识归私有实例。
+
+2026-11-08：维护者明确批准具体标题与正文，当前head的全部16项CI成功后以match-head-commit绑定普通squash合并；读回MERGED及合并SHA，根工作区fast-forward对齐且保持干净。正式Web/OTA及执行端激活由工程OPS分别记录，不将合并单独视为产品验收。
+
+2026-11-08后续：当前head的15项SUCCESS及1项按兼容契约SKIPPED已分别核对，维护者批准确切标题/正文后绑定head执行普通squash；读回MERGED，主线文件树与审阅head完全相同，commit正文与批准内容逐字一致，根main干净对齐。Web部署、OTA兼容跳过及本机执行端实际业务核验分别由工程OPS与原Goal First目标保存；未扩大npm/APK发布。
+
+2026-11-09：当前head全部检查成功且精确文案获明确批准后，以match-head-commit普通squash合并，读回MERGED、主线树与已审阅head完全一致、commit标题正文逐字一致，根main仅fast-forward并保持干净。后续Web/OTA发布成功与浏览器分栏验证独立归工程OPS和原Goal First记录，旧验收worker失效不扩大为所有正文已复验。
+
+Runner未分配导致job取消且steps为空时，先读check annotations区分托管资源失败与代码测试失败。实际已验证可只重跑两个失败的精确job，保留同head已通过检查；重跑取得Runner并全绿后再绑定head正常合并，不通过新推空提交或管理员绕过处理。具体项目和运行标识仅保存在私有实例。
+
+2026-11-16：同一授权修复的精确head16项CI全部成功，常规推送读回并以match-head-commit正常squash合并，合并树与审阅head相同，根main仅ff-only同步且保持clean；Web/OTA和本机激活另由工程OPS记录。唯一实例见本机索引的Paws模型目录刷新记录。
+
+2026-11-17：用户明确授权后，精确head全部适用检查成功，普通match-head-commit squash合并，读回MERGED及合并树与已审阅head一致，根main仅ff-only同步且clean；Web/OTA由工程OPS分别记录。
+
+2026-11-18：主线落后已发布分支时，在隔离整合分支保留已发布实现并解决重叠修改；精确head的CI成功后使用match-head-commit普通merge合入主线。读回MERGED及实际合并提交，fetch确认主线树与已验收整合树一致，并对干净的本地主线仅作ff-only同步。源码合并、安装入口更新及Release附件分开验证，具体证据归原目标。
+
+并发版本补验：PR 检查通过后远端独立 PR 可占用同一目标版本并造成冲突。重新 fetch 后合入远端基线，保留并发改动和已有发布草稿，使用下一个可用版本。对新 head 重新跑检查，并以匹配 head 的合并命令执行。合并树与已审 head 一致，发布 tag 指向合并提交。实际版本和校验归原任务。
+
+2026-11-20 补验：GraphQL 握手超时后，通过 REST 读取 PR 的确切 head 和 check-runs。使用带预期 head SHA 的 REST merge 请求成功合并，fetch 复核主线树与已验 head 一致。实例与发行制品证据归原任务。
+
+当文档 PR 被主线遗留的校验路径阻塞时，先用目标主线 Git 树、组件注册及退役记录核对路径归属。只有已经证实退役的组件才能移除其陈旧 CI 引用，其余活跃验证保持原样；对更新后的精确 head 重新取得全部适用 CI 成功，再绑定 head 正常合并。合并后分别核对 PR 状态、目标主线内容和主线 CI，不把旧 head 的绿色结果用于新 head。
+
+2026-11-28：复用同范围修复与发布授权，在已审阅head的全部适用CI成功后，绑定head正常squash合并；根main仅ff-only同步并保持clean。后续精确主线Web的主次入口实际激活、界面链路及原设备未验分别记录，不把绿色CI或合并升级为全设备完成；具体项目回执归私有实例。
+
+2026-11-29：同一修复先保留跨平台失败 head 与日志，最小修复后取得新 head 全部适用 CI 成功，再绑定 head 正常 squash。合并树与审阅源一致，干净 main 仅 ff-only；后续发布、CLI 激活与浏览器中断分开记录，不把代码检查当作设备业务完成。具体参数由本机项目导航指向唯一原任务。

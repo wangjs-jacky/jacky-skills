@@ -6,7 +6,7 @@
 
 - 能力目录：`references/capabilities/<capability>/index.md`，保存边界、共用事实、来源、操作链接。
 - 操作：能力下 `operations/<operation>.md`，保存单个用户目标、条件、步骤、成功标准、坑与证据。
-- `experience.local.md` 是小型实例索引，详情进 `local/`。历史快照只作来源，不与当前记录同时写回。
+- `local/index.md` 是小型实例入口，按主题进入 `local/maps/`，再读取必要的 `local/records/`；现有就近 `local/` 保持原位。原件归档只作来源，不与当前记录同时写回，也不在日常任务中整篇加载。
 
 Operation 元数据：
 
@@ -42,4 +42,4 @@ last_verified: null
 
 只读安装应选择一个用户可写的唯一经验源并报告，不能制造多个漂移副本。知识维护不自动授权登录、清理进程、远端迁移、真实模型请求、提交或发布。
 
-`.gitignore` 覆盖 `experience.local.md`、`*.local.*`、`local/`。公共文件不能链接本机私有路径；私有实例可以引用公共 operation。任何经验文件都不得保存认证材料或完整会话响应。
+`.gitignore` 覆盖 `*.local.*`、`local/` 及旧经验归档。公共文件不能链接本机私有路径；私有实例可以引用公共 operation。任何经验文件都不得保存认证材料或完整会话响应。

@@ -1,6 +1,6 @@
 ---
 capability: r2
-updated: 2026-10-24
+updated: 2026-11-11
 docs_checked: 2026-10-24
 ---
 

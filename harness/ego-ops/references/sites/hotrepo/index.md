@@ -4,7 +4,7 @@ domains:
   - hotrepo.ai
 aliases:
   - HotRepo
-updated: 2026-12-07
+updated: 2026-12-16
 ---
 
 # hotrepo
@@ -22,8 +22,8 @@ updated: 2026-12-07
 |---|---|---|---|---|
 | [read-trending](operations/read-trending.md) | 按日期、周期、语言或新项目榜读取 HotRepo GitHub 趋势榜 | low | 2026-12-07 | [操作](operations/read-trending.md) |
 | [read-topic](operations/read-topic.md) | 在 HotRepo 分类目录与单赛道页按技术领域、细分方向和分页读取热门 GitHub 仓库及周度趋势简报 | low | 2026-12-07 | [操作](operations/read-topic.md) |
-| [search-and-read-repo](operations/search-and-read-repo.md) | 通过 HotRepo 顶部搜索弹窗检索仓库，并读取单仓库页的中文解读、点评、HN 讨论、同类竞品（相关推荐/同方向项目）与 GitHub 源码直链 | low | 2026-12-07 | [操作](operations/search-and-read-repo.md) |
-| [search-agent-skills](operations/search-agent-skills.md) | 在 HotRepo Agent Skills 按分类或任务关键词检索技能，并读取单技能详情与安装命令 | low | 2026-12-07 | [操作](operations/search-agent-skills.md) |
+| [search-and-read-repo](operations/search-and-read-repo.md) | 通过 HotRepo 顶部搜索弹窗检索仓库，并读取单仓库页的中文解读、点评、HN 讨论、同类竞品（相关推荐/同方向项目）与 GitHub 源码直链 | low | 2026-12-16 | [操作](operations/search-and-read-repo.md) |
+| [search-agent-skills](operations/search-agent-skills.md) | 在 HotRepo Agent Skills 按分类或任务关键词检索技能，并读取单技能详情与安装命令 | low | 2026-12-14 | [操作](operations/search-agent-skills.md) |
 
 ## 站点级陷阱
 

@@ -1,6 +1,2 @@
-# 本地私有基建信息，禁止进 git
-experience.local.md
-config.local.json
-preview/
-references/*.local.md
-local/
+# 全部本机事实、任务报告与附件只放根 local
+/local/

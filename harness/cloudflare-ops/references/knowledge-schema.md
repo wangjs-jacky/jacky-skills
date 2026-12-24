@@ -48,7 +48,7 @@ last_verified: null
 
 ## 应用实例与隐私
 
-`experience.local.md` 只作本机小型索引。具体实例写入 ignored 的 `local/applications/<app>.md`：
+`local/index.md` 只作本机小型路由，按需进入命中的主题 map 或实例。具体实例写入 ignored 的 `local/applications/<app>.md`：
 
 - 当前核对日期、应用/环境/脚本/namespace 映射，以及真实配置来源。
 - 使用的 capability 和 operation 链接，不复制平台限额或共享操作步骤。

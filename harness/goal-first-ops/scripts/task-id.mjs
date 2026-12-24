@@ -98,14 +98,14 @@ async function taskRecord(indexPath, root) {
   // Its logical hierarchy supplies context; its real file supplies identity.
   const entryPath = resolve(indexPath);
   const parts = relative(root, entryPath).split(sep);
-  if (parts.length !== 7 || parts[0] !== 'projects' || parts[2] !== 'features' || parts[4] !== 'tasks' || parts[6] !== 'index.md') {
-    fail('INVALID_TASK_PATH', '任务入口须位于 projects/<project>/features/<feature>/tasks/<task>/index.md。', { indexPath: entryPath });
+  if (parts.length !== 7 || parts[0] !== 'projects' || parts[2] !== 'features' || !['tasks', 'archive'].includes(parts[4]) || parts[6] !== 'index.md') {
+    fail('INVALID_TASK_PATH', '任务入口须位于 projects/<project>/features/<feature>/(tasks|archive)/<task>/index.md。', { indexPath: entryPath });
   }
   const actual = await canonicalPath(entryPath, root);
   if (!(await stat(actual)).isFile()) fail('INVALID_TASK_FILE', '任务入口不是普通文件。', { indexPath: actual });
   const text = await readFile(actual, 'utf8');
   const parsed = parseTaskIndex(text);
-  return { task_id: parsed.taskId, project: parts[1], feature: parts[3], task: parts[5],
+  return { task_id: parsed.taskId, project: parts[1], feature: parts[3], task: parts[5], archived: parts[4] === 'archive',
     directory: dirname(actual), entryPath, indexPath: actual, indexSha256: digest(text) };
 }
 
@@ -117,15 +117,17 @@ export async function scanTasks(root = undefined) {
     for (const project of await directories(join(root, 'projects'), root)) {
       const features = join(root, 'projects', project, 'features');
       for (const feature of await directories(features, root)) {
-        const container = join(features, feature, 'tasks');
-        for (const task of await directories(container, root)) {
-          const index = join(container, task, 'index.md');
-          try {
-            // Missing index is not a task; a dangling symlink is an error.
-            try { await lstat(index); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
-            const record = await taskRecord(index, root);
-            if (!tasks.has(record.indexPath) || record.entryPath === record.indexPath) tasks.set(record.indexPath, record);
-          } catch (error) { errors.push({ path: index, code: error.code ?? 'IO_ERROR', message: error.message }); }
+        for (const folder of ['tasks', 'archive']) {
+          const container = join(features, feature, folder);
+          for (const task of await directories(container, root)) {
+            const index = join(container, task, 'index.md');
+            try {
+              // Missing index is not a task; a dangling symlink is an error.
+              try { await lstat(index); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+              const record = await taskRecord(index, root);
+              if (!tasks.has(record.indexPath) || record.entryPath === record.indexPath) tasks.set(record.indexPath, record);
+            } catch (error) { errors.push({ path: index, code: error.code ?? 'IO_ERROR', message: error.message }); }
+          }
         }
       }
     }

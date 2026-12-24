@@ -44,6 +44,28 @@ last_verified: null
 
 本地实测支持上述有界新任务路径；没有证明fresh CLI与collaboration工具等价、其他模型/版本均支持相同等级或原宿主受限线程已恢复。fresh本身不证明resume成功；CLI同线程续接的有限证据另记下节，不外推为原宿主修复。
 
+## 无持久化的模型档位比较
+
+2026-11-23，Codex CLI 0.166.0 的订阅登录实例完成了文字与图片模型请求。`exec --ignore-user-config --ignore-rules --ephemeral` 可以保留当前认证根并隔离用户配置和会话存档。用空项目目录及只读沙箱，显式请求模型、effort 和服务档位。想测无工具推理时应另行关闭 shell、Web 和多代理。基础模型上下文与其他主机注入需单独核对。
+
+非 JSON 模式的启动回显可逐条记录 model、reasoning effort 与 provider，配合最终输出、退出码和总 token。要求无会话存档时不必为配置核对打开持久日志。JSON 模式能提供更细的 token 字段，但这版 `exec` 的完成事件未同时回显上述配置。回显证明客户端请求设置。服务端推理档位与 token 分配需要独立证据。固定题图、主要设置与客观评分；超时另记，复跑不覆盖初次超时事实。该证据和公共 operation 的其他配置层仍分开验证。
+
+同日 6.1 Sol 的固定题面补测把长题包拆成独立短组，保留题面、原图和逐题评分。全部六档答齐文本题，少数组合的视觉题复跑仍达到时限。拆分可以定位耗时来源，但会改变上下文和推理预算。交卷情况、短组得分、超时与独立整包基线分别留证。
+
+2026-11-23 后续原条件追测为两轮独立调用设 30、35 分钟时限。此前超时的三档均两次交卷，最长实测答卷约 23 分钟。短时限可导致原条件错失完整答卷。比较多次成绩时保留每次用时与答卷，再报告范围或中位数。允许图像工具的受控变体保留独立口径。
+
+## Headless 结构化语义任务与事件审计
+
+2026-11-26，CLI 0.166.0 的局部真实验证：以既有原生订阅鉴权完成布尔 Schema 探针和一份完整时间轴字幕的结构化选段。业务端另行检查原文引用、连续子串、时间、顺序与输入摘要，并通过既有渲染 Skill 的计划校验。本次没有改全局配置、读取或写入 API Key；业务源文件和回执仅保留在原单期 pipeline，不复制完整字幕或响应到本 OPS。计划通过不代表转写准确、选段均独立完整、图片已视觉认可或整套服务已上线，本操作继续 partial/null。
+
+执行时使用 `exec --ephemeral --output-schema ... -o ... --sandbox read-only --skip-git-repo-check`，正文经 stdin 传入，避免出现在进程参数。以空临时 cwd、单次 `--ignore-user-config` 和必要功能关闭项限制无关上下文；该开关不更换认证根。显式关闭不需要的 shell、Apps、插件、hooks、多代理、图片查看和 Web 等能力，并把外部字幕当作不可信数据。只读沙箱本身不保护秘密，启动参数存在也不证明受管配置或所有工具均已关闭；本次仅能报告所观察请求的事件中没有工具调用。`--ephemeral` 的会话存档边界也不能泛化为进程绝不写任何诊断状态。
+
+本次失败修正：原生 JSONL 可能在 `turn.started` 前以 `item.completed` / `item.type=error` 发出非致命配置提示。把所有非 agent_message/reasoning 项一律判成工具调用，会在模型尚未执行时误杀任务。ErrorItem 应单独记录脱敏类别；真实 `turn.failed`、顶层 error、非零退出、缺少 `turn.completed` 及不合法最终 JSON 仍必须拒绝。遇到实际命令、MCP、Web 或协作等工具项时终止进程并拒绝对应结果；事后事件审计不能代替调用前的权限控制，也不证明副作用绝未发生。保留事件类型及计数即可，不保存原始提示消息、工具参数或正文。
+
+直接附图使用原生重复 `--image` 参数；按受控候选清单和内容摘要约束输出选择，不能把默认中间帧当作模型看图结果。选图不合格与调用失败分开；仅在明确任务内做一次固定范围的源视频重提帧和复选，原图及首次结果保留，仍不合格就停。该有限业务修复不应扩展为后台状态查询、轮询或自动重复提交。完整视觉与内容质量证据沿原业务任务维护。
+
+官方依据（2026-11-26 实际读取）：[Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)、[Developer commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli) 与 [Configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)。官方文档、当前 CLI 接受参数、请求实际完成和业务质量分别取证。
+
 ## 续接时显式策略与本轮字段核对
 
 适用于已有精确CLI线程、同范围执行授权仍有效的续接。resume保留历史上下文，不登记为fresh；不为恢复写入绕过受管策略或扩大可写目录。
@@ -80,3 +102,35 @@ last_verified: null
 ## 宿主保留的 provider 名称与继承字段
 
 2026-11-05局部验证：集成宿主的私有账号home可能继承全局provider表。命令行覆盖端点并不会证明旧认证字段已消失，应比较有效配置中的字段名及期望值，避免打印认证值。保留既有账号隔离校验，在已授权目标内备份并移除冲突项，再分别验证新进程加载及真实请求。二进制目录名不等于实际版本。具体宿主、字段和证据归本机实例索引；本项不代表整个操作所有配置层都已完整验证，原状态保留。
+
+
+## 隔离账号的启动配置与项目配置分层
+
+2026-11-24，托管 app-server 的局部原生验证：隔离 `CODEX_HOME` 不能单独证明模型配置隔离。实际进程 cwd 下的 `.codex/config.toml` 可能再作为项目层加载，使已从账号配置快照移除的 `model_catalog_json` 重新出现。先比较进程启动、无 cwd 的 `config/read` 和真实 thread cwd 的 `config/read`，不要把三个作用域当成同一份配置。
+
+1. 账号 app-server 可从经过清理的私有配置根启动；thread/start、resume、fork 仍保留真实工作目录。更改进程 cwd 时必须分别验证线程目录，不能让模型工具静默落在配置根。
+2. 无 cwd 的 `config/read` 用于核对 thread-agnostic 基础配置；带 cwd 的读取会发现项目层。基础配置继续严格检查账号 provider、认证/端点以及外部模型目录。原生目录在 startup 创建的条件已经过文档、源码和无推理对照验证时，线程侧可单独检查实际生效的全部路由和认证字段，不能仅因项目读取回显 startup-only 目录字段就误判基础目录已被替换。
+3. 每个 thread 边界仍须读取真实 cwd 的有效配置并拒绝额外认证、header、环境密钥和其他 provider 覆盖。固定 `-c` 或 thread overrides 只覆盖列出的字段，不证明继承的额外字段消失。不可用“基础配置安全”取代线程侧校验，也不可直接删除原有账号安全断言。
+4. 最小无凭据回归可使用合成 host-home/.codex 与独立清理后的账号快照，在合成项目中配置一个不存在的外部目录，验证原生初始化、基础配置断言、真实 thread cwd 和源配置字节不变。只创建空 thread，不发送 turn；该结果只证明配置加载和初始化，不证明登录、模型推理、业务执行或生产发布。
+5. 默认使用宿主环境的测试可能继承当前会话的 managed-account 标识，额外进入账号校验而令普通 mock 超时。测试进程可显式去掉该继承标识，账号用例自己传合成环境；不得为了测试改变运行中宿主或生产账号设置。
+
+本轮仅完成源码修复、原生空线程和针对性测试，未通过这项证据声明生产任务恢复。本操作保持 `partial`、`last_verified: null`；真实宿主、安装版本、失败尝试与证据导航归本机实例索引。
+
+机制来源（2026-11-24 已读取）：[官方配置参考](https://learn.chatgpt.com/docs/config-file/config-reference)说明 `model_catalog_json` 在 startup 加载；[config/read 实现](https://github.com/openai/codex/blob/a0d5b0a661db3b34cd87bdf1c93736b90fd3694b/codex-rs/app-server/src/config_manager_service.rs#L137)与[thread-agnostic 说明](https://github.com/openai/codex/blob/a0d5b0a661db3b34cd87bdf1c93736b90fd3694b/codex-rs/app-server/src/config_manager_service.rs#L568)区分 cwd 项目层；[startup 模型目录构造](https://github.com/openai/codex/blob/a0d5b0a661db3b34cd87bdf1c93736b90fd3694b/codex-rs/core/src/thread_manager/model_catalog.rs#L36)使用启动配置。公开源码不证明本机二进制与该 commit 字节一致，具体版本仍以本机原生对照为准。
+
+## 已加载原生线程的无回合配置 ACK
+
+2026-11-29，Codex CLI 0.166.0 的局部原生对照确认：对已经加载的线程再次发送 `thread/resume`，其中的 model、effort 或权限覆盖并不保证生效；实际响应可能仍返回旧的原生配置。需要修改后续回合配置时，先使用实际生成协议支持的 `thread/settings/update`，然后由同线程 `thread/resume` 的真实返回严格核对 thread ID、model、reasoningEffort、approvalPolicy 与 sandbox。空 `{}` 响应和 `thread/settings/updated` 通知都不能单独替代这份配置收据。
+
+`thread/settings/update` 使用 `effort` 和 camelCase 的 `sandboxPolicy`；start/resume 的请求则通过 `config.model_reasoning_effort` 与连字符 sandbox mode 设置。映射应复用既有回合策略，避免两个接口逐渐漂移。接口不支持或更新失败时明确失败，不静默新建线程或重复提交业务回合。
+
+每个异步边界重新核对调用者归属、线程 ID、连接世代和空闲状态，并拒绝并发准备。原生配置通知可以反映真实已应用状态，但受保护的会话 ready 收据仍须等待严格原生读回及原 worker/context 的元数据确认。只知道新空线程且从未尝试业务变更时，才可用新的 `thread/start` 替换尚无 rollout 的空线程；已有或恢复的历史线程必须保留 ID 与历史。
+
+本次真实探针没有发送 `turn/*`：新线程配置与一份独立合成历史的 medium→high、权限变更、同一线程 ID 和历史保留均通过。它证明当前本机协议与候选客户端的配置 ACK，不证明真实模型推理、产品 UI、全局配置加载或其他版本。原操作继续保持 partial / last_verified=null。官方入口：[App Server](https://learn.chatgpt.com/docs/app-server)；实际字段另以该版本生成的 JSON Schema 和原生响应复核。
+
+
+### 自动审批枚举的版本边界
+
+同日对实际 0.166.0 二进制再次生成协议并核对原生拒绝，确认 `on-failure` 已不在 `AskForApproval` 中：通用字符串原语为 `untrusted`、`on-request`、`never`，`granular` 则是对象形式。旧 SDK 或宿主保留的历史类型仍包含某值，不证明当前原生版本接受它。旧的自动审批模式若依赖 `on-failure`，应明确拒绝并要求用户显式选择仍支持的权限层级；不得静默映射为确认、完全授权或 managed sandbox 的更宽权限。保留旧模式识别可以让持久化元数据得到明确错误，不能把它简单忽略后继续使用先前权限。
+
+这条结论来自原生错误及当次生成的 Schema，无需发送模型回合或新建长期能力探测系统；产品选择器的支持声明仍须与该局部运行契约一致。

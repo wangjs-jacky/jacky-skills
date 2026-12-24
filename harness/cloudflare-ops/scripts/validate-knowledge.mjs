@@ -17,6 +17,7 @@ const inside = (file) => {
 
 function collect(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'local') continue;
     const file = join(dir, entry.name);
     if (entry.isSymbolicLink()) { fail(file, '公共引用目录不允许符号链接'); continue; }
     if (entry.isDirectory()) collect(file);
@@ -97,7 +98,7 @@ try {
   const capabilityRoot = join(root, 'references/capabilities');
   const routingFile = join(capabilityRoot, 'index.md');
   const routes = table(routingFile, 'capability');
-  const capabilities = readdirSync(capabilityRoot, { withFileTypes: true }).filter(e => e.isDirectory());
+  const capabilities = readdirSync(capabilityRoot, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'local');
   let operationCount = 0;
   for (const entry of capabilities) {
     const cap = entry.name;
@@ -117,7 +118,7 @@ try {
     }
     const indexRows = table(capFile, 'operation');
     const opsDir = join(capabilityRoot, cap, 'operations');
-    const opFiles = readdirSync(opsDir).filter(name => name.endsWith('.md'));
+    const opFiles = readdirSync(opsDir).filter(name => name.endsWith('.md') && name !== 'index.md');
     for (const name of opFiles) {
       const op = name.slice(0, -3);
       const file = join(opsDir, name);

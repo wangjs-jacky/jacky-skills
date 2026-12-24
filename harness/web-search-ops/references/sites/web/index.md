@@ -15,5 +15,6 @@ summary: 未限定站点的搜索、普通网页读取
 
 | operation | intent | risk | last_verified | reference |
 |---|---|---|---|---|
-| [search-web](operations/search-web.md) | 全网关键词搜索 | low | 2026-11-25 | [操作](operations/search-web.md) |
-| [read-web](operations/read-web.md) | 读取普通公开网页 | low | 2026-11-24 | [操作](operations/read-web.md) |
+| [search-web](operations/search-web.md) | 全网关键词搜索 | low | 2026-12-23 | [操作](operations/search-web.md) |
+| [read-web](operations/read-web.md) | 读取普通公开网页 | low | 2026-12-17 | [操作](operations/read-web.md) |
+| [inspect-public-video](operations/inspect-public-video.md) | 核对公开游戏视频中的连续动作和原片时码 | low | 2026-12-15 | [操作](operations/inspect-public-video.md) |

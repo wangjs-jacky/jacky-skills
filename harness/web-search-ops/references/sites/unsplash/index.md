@@ -10,7 +10,7 @@ ego_site: unsplash
 
 ## 按目标选择
 
-当前只有 review-free-photo 的详情核对记录；搜索或素材许可需按本次任务实际确认。
+单张照片的免费入口见 review-free-photo。许可范围可按[公开页面读取](../web/operations/read-web.md)核对 [Unsplash License](https://unsplash.com/license)。2026-12-13 通过宿主内置 web 读取了许可正文。通用许可页不能单独证明某张照片的来源，另核对实际下载记录与是否属于 Unsplash+。
 
 ## 浏览器目录来源
 

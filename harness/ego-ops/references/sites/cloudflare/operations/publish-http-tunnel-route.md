@@ -3,7 +3,7 @@ site: cloudflare
 operation: publish-http-tunnel-route
 title: 配置并核验 HTTP 应用隧道入口
 risk: high
-last_verified: 2026-10-15
+last_verified: 2026-11-27
 ---
 
 # 配置并核验 HTTP 应用隧道入口
@@ -45,3 +45,15 @@ Cloudflare 控制台目标域名的 DNS Records 页面。
 - 2026-10-15：另一个具有应用认证的HTTP服务重复执行成功；独立Tunnel healthy、指定ingress与代理CNAME均实读一致，DNS精确搜索页面及会话绑定截图已验证。未修改原有路由，真实应用验收归Cloudflare OPS。
 
 - 2026-10-14 UTC：同源 API 创建与读回、DNS 搜索结果控件和会话绑定截图均已核验；未修改其他隧道。
+
+2026-11-07：独立HTTP工作台重复执行，Tunnel healthy、指定源站及JWT参数读回、代理CNAME与DNS唯一记录均确认；精确搜索干净URL截图已上报。其他路由保持。
+
+2026-11-07复验：独立实验的三个空闲子域名接入同一个受认证保护的网关；同源API新建独立Tunnel和代理DNS，控制台目标DNS搜索页读回对应Tunnel。原生产与共享身份策略未改，关键页面已通过同机会话receipt上报。
+
+2026-11-08复验：在已有受认证网关的Tunnel新增一个空闲hostname，保留其余ingress；对象结构读回一致后新建代理DNS，控制台精确搜索唯一记录成功。公网真实模型与文件任务通过。路由对象比较应忽略JSON键顺序，避免误报后重复写入。
+
+2026-11-08补充：控制台新Networking → Tunnels → 指定隧道 → Add route → Published application，在表单填写子域和完整HTTP源站。页面成功提示同时确认代理CNAME已创建；读回确认仅新增目标hostname，原路由保持。旧导航会提示Tunnels已迁移；直接PUT在本环境返回HTML403，实际UI表单成功，未认定原因或试图修订安全配置。公网真实业务归应用验收。
+
+2026-11-15复验：现有健康连接器新增单独hostname，表单成功提示同时确认DNS创建；配置前后对象比较证明只新增该路由，原路由及其他字段保留。实际路由表、代理CNAME与指定loopback源站读回及会话绑定截图通过；公网应用鉴权/真实目录/SSE另归项目报告。没有新增connector或部署CLI。
+
+2026-11-27 复验：现有健康连接器新增独立应用 hostname，正式路由表及代理 DNS 已读回，前后对比既有路由保持。公网 TLS、公开提交、私有接口拒绝、真实本机制作和下载另归项目发行记录。

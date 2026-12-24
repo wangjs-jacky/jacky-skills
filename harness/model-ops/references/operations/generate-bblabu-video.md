@@ -1,13 +1,13 @@
 ---
 id: model-ops.generate-bblabu-video
 title: 经 BBLABU 提交视频并保存结果
-status: documented
-last_verified: null
+status: verified
+last_verified: 2026-12-02
 ---
 
 # 提交视频与保存结果
 
-本方法已根据供应商公开教程和能力目录核对协议，尚未执行真实视频生成。先完成[视频目录与状态检查](check-bblabu-video.md)，再按当前任务的内容、素材与费用授权调用；保存 Key 和登记入口不等于授权付费试生成。
+已用 kl4-kling-4.0-flash 的单张首帧走步镜头完成真实生成、下载、解码和画面核查。其他型号沿用各自的验证状态。先完成[视频目录与状态检查](check-bblabu-video.md)，再按当前任务的内容、素材与费用授权调用；保存 Key 和登记入口不等于授权付费试生成。
 
 ## 逐型号核对
 
@@ -58,3 +58,17 @@ queued／pending／in_progress／processing 表示未完成；completed（或供
 下载到原业务任务目录，核对时长、分辨率、帧率、音轨和全片解码。真实查看画面、动作连续性和声音；技术检查不能代替用户观感。Happy 远端交付时发送实际可播放视频文件。创建、完成、下载、解码、内容核查、用户认可及实际扣费分别记录，首次完整成功后才能刷新本 operation 的验证状态。
 
 官方入口：[媒体教程](https://api.bblabu.ai/docs?category=media)、[公开能力目录](https://api.bblabu.ai/api/video-catalog)、[公开价格](https://api.bblabu.ai/api/pricing)。前端文件名属于当次快照，下一次从当前官网重新解析，不依赖旧 bundle 路径长期有效。
+
+2026-12-02（本地时间）使用短时签名的私有图片作首帧，完成一次 5 秒、720p、竖屏的无声图生视频任务。解码得 720 × 1280、24 fps、121 帧。原速看片可见脚的交替支撑，画内行进距离较短。创建时的价格上限和实际账单独立记录。
+
+## 参考视频、动作迁移与角色替换的区别
+
+2026-12-02仅资料与只读目录核对：媒体接口接受reference video不等于专门动作控制，也不保证能精确替换人物。专用动作控制通常是角色图加驱动视频，角色替换还可能要求掩码、人物对应与背景条件；白模只是驱动素材的一种，不是所有模型都要求白模。要按精确线路核对。可灵普通首帧线路的限制不能泛化为整个可灵家族。[可灵动作控制输入](https://fal.ai/models/fal-ai/kling-video/v3/standard/motion-control/api) · [Wan-Animate两种模式](https://github.com/Wan-Video/Wan2.2#run-wan-animate)。
+
+现有视频条目的只读鉴权、ready/stale和选定参考视频型号可见性本轮通过；新型号尚未生成。原始动作白模可作为新的输入试验，不能把下载成功、文档示例或旧的单张首帧成功记为该路线已跑通。当前项目的真实素材、费用计划与未授权状态归GFT-9nyy2ck0的“动作路线实查”。
+
+2026-12-03（本地时间）调用 `sd27-seedance-2.0-fast`（720p、5秒、9:16，附 1 图 + 1 参考视频，经 Aliyun OSS 私有短时签名直连）受理返回任务 ID，但 0 秒即终态 `failed`（`created_at == completed_at`）。回查 `/v1/availability?category=video`（`data` 列表按家族嵌套 `routes`）确认 `sd27-seedance-2.0-fast` 当时 `latest_status=unavailable`（`status_basis=observed`）。提交前务必按 `data[].routes[]` 核对具体路由的实时 `latest_status`，且本机直连 `api.bblabu.ai` 时需绕开会触发 TLS 超时的本地 HTTP 代理。失败后清理临时 OSS 对象，不擅自换路由重提。
+
+
+
+2026-12-09 内容约束实测：首尾为同一张抬眼图的 `kl4-kling-4.0` 任务完成并全片解码，但中间没有覆盖左向视线且出现眨眼。首尾图相同只约束端点，不保证中间按提示匀速绕视。用于指针方向映射前须逐方向检查；技术生成成功与交互素材合用分开记录。本次没有为补质量重复提交，业务改用另一路姿态图集。

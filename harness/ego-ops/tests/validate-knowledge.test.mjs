@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ensureLocal } from '../scripts/ensure-local.mjs';
 
-const SCRIPT = join(process.cwd(), 'harness/ego-ops/scripts/validate-knowledge.mjs');
+const SCRIPT = fileURLToPath(new URL('../scripts/validate-knowledge.mjs', import.meta.url));
+const SKILL_ROOT = resolve(dirname(SCRIPT), '..');
 
 const OPERATION_SECTIONS = [
     ['目标', '验证一个脱敏的操作目标。'],
@@ -110,6 +113,57 @@ test('占位内容和敏感认证材料会失败', async () => {
     assert.match(output, /敏感|Authorization/);
 });
 
+test('隐私约束中提及 Cookie 不等于保存认证材料', async t => {
+    const root = await makeValidKnowledge();
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const path = join(root, 'references/sites/example-product/operations/publish-report.md');
+    await writeFile(path, `${await readFile(path, 'utf8')}\n来源回执不含Cookie或可重放媒体地址。\n`);
+    const result = runValidator(root);
+    assert.equal(result.status, 0, result.stderr);
+});
+
+test('界面的必填校验和必填字段描述不是未完成模板', async t => {
+    const root = await makeValidKnowledge();
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const path = join(root, 'references/sites/example-product/operations/publish-report.md');
+    await writeFile(path, `${await readFile(path, 'utf8')}\n当前步必填校验，返回后保留必填字段的输入。\n必填字段会显示清晰的错误提示。\n`);
+    const result = runValidator(root);
+    assert.equal(result.status, 0, result.stderr);
+});
+
+test('Cookie 请求头、赋值和描述后夹带的认证材料仍被拒绝', async t => {
+    const root = await makeValidKnowledge();
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const path = join(root, 'references/sites/example-product/operations/publish-report.md');
+    const original = await readFile(path, 'utf8');
+    for (const content of [
+        'Cookie: session=synthetic-example',
+        'cookie = session=synthetic-example',
+        '"Cookie": "session=synthetic-example"',
+        '`Cookie`: session=synthetic-example',
+        'Cookie session=synthetic-example',
+        '来源回执不含Cookie。\nCookie: session=synthetic-example',
+    ]) {
+        await writeFile(path, `${original}\n${content}\n`);
+        const result = runValidator(root);
+        assert.notEqual(result.status, 0, content);
+        assert.match(`${result.stdout}${result.stderr}`, /包含敏感认证材料：Cookie/, content);
+    }
+});
+
+test('脚手架标记和明确未填内容仍被拒绝', async t => {
+    const root = await makeValidKnowledge();
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const path = join(root, 'references/sites/example-product/operations/publish-report.md');
+    const original = await readFile(path, 'utf8');
+    for (const content of ['必填', '必填：记录验证证据。', '1. 必填：补充入口。', '本步骤仍为必填。']) {
+        await writeFile(path, `${original}\n${content}\n`);
+        const result = runValidator(root);
+        assert.notEqual(result.status, 0, content);
+        assert.match(`${result.stdout}${result.stderr}`, /包含未完成占位内容：必填/, content);
+    }
+});
+
 test('站点与 operation 的目录名、frontmatter 和索引登记必须一致', async () => {
     const root = await makeValidKnowledge();
     const siteIndexPath = join(root, 'references/sites/example-product/index.md');
@@ -134,4 +188,38 @@ test('站点索引缺少必需章节时失败', async () => {
     const result = runValidator(root);
     assert.notEqual(result.status, 0);
     assert.match(`${result.stdout}${result.stderr}`, /站点索引|章节|站点级陷阱/);
+});
+
+test('就近index不是业务operation，local正文不参与公共校验', async t => {
+    const root = await makeValidKnowledge();
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const scope = 'references/sites/example-product/operations';
+    ensureLocal(scope, root);
+    await writeFile(join(root, scope, 'local/record.md'), '[任意正文](nonexistent.md)');
+    const result = runValidator(root);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /已校验 1 个站点、1 个 operation/);
+});
+
+test('通过软链目录与软链脚本调用校验器均能稳定执行', async t => {
+    const root = await makeValidKnowledge();
+    const linkBox = await mkdtemp(join(tmpdir(), 'ego-ops-validate-link-'));
+    t.after(async () => {
+        await rm(root, { recursive: true, force: true });
+        await rm(linkBox, { recursive: true, force: true });
+    });
+
+    const linkedSkill = join(linkBox, 'linked-skill');
+    const linkedScript = join(linkBox, 'validate-via-link.mjs');
+    await symlink(SKILL_ROOT, linkedSkill);
+    await symlink(SCRIPT, linkedScript);
+
+    for (const entry of [
+        join(linkedSkill, 'scripts', 'validate-knowledge.mjs'),
+        linkedScript,
+    ]) {
+        const result = spawnSync(process.execPath, [entry, '--root', root], { encoding: 'utf8' });
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /知识库校验通过：已校验 1 个站点、1 个 operation/);
+    }
 });

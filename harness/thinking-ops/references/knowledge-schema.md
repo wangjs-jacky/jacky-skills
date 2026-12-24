@@ -10,7 +10,7 @@ summary: 区分来源核对、产出完成和实际帮助，按唯一归属沉�
 
 沿[场景清单](scenarios/index.md)读场景，再读 operation。父索引给 ID、摘要、读取条件与关键避用条件，不复制完整正文或手抄另一份状态表。
 
-跨场景选型只放 `select-and-use.md`；场景共性只放子索引；单方法经验只放 operation。私人实例由小型 `experience.local.md` 指向 `local/` 唯一记录，不复制公共方法。
+跨场景选型只放 `select-and-use.md`；场景共性只放子索引；单方法经验只放 operation。私人实例由小型 `local/index.md` 经命中的场景 map 指向 `local/` 唯一记录，不复制公共方法。
 
 Markdown 使用 `id`、`title`、`summary`。operation 另有 `scenario`、`operation`、`status`、`last_verified`、`use_when`、`avoid_when`。ID 稳定，不依赖资料来源的编号。
 

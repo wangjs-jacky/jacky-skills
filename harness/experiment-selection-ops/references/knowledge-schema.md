@@ -51,7 +51,7 @@ knowledge等级与任务`pending/running/review/done/blocked`无关；不在本�
 
 ## 私有实例与可分享内容
 
-`experience.local.md`只做小型实例路由，`local/`保存脱敏机器条件、实际工作区和原始证据位置映射。二者和`*.local.*`已被.gitignore排除；打包/冻结时还须显式排除，不依赖复制命令自动尊重Git。
+`local/index.md`只做小型实例路由，按命中的 map 进入 `local/` 中的脱敏机器条件、实际工作区和原始证据位置映射。`local/`和`*.local.*`由.gitignore排除；打包/冻结时还须显式排除，不依赖复制命令自动尊重Git。
 
 共享文件可用稳定证据ID和可分享摘要，但不链接持有者私有路径。若原件未随包交付，明确其可核验性缺口，不把摘要当原始证据。被忽略不等于允许保存秘密：凭据、Cookie、Token、私钥、签名URL、完整私有配置/日志/会话均不得进入知识实例。
 

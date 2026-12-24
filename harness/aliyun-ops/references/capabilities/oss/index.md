@@ -1,7 +1,7 @@
 ---
 capability: oss
-updated: 2026-11-04
-docs_checked: 2026-11-03
+updated: 2026-12-15
+docs_checked: 2026-11-27
 ---
 
 # OSS 静态内容与 CDN 分发
@@ -20,9 +20,11 @@ OSS 负责对象存储，CDN 提供边缘缓存和就近分发。文件存入 OS
 
 | operation | 目标 | status | last_verified | reference |
 |---|---|---|---|---|
+| diagnose-private-attachment-cors | 区分附件原件、解密与临时来源跨域读取 | verified | 2026-11-11 | [操作](operations/diagnose-private-attachment-cors.md) |
 | design-static-delivery | 选择页面入口、资源 CDN 与 OSS 职责 | documented | — | [操作](operations/design-static-delivery.md) |
 | provision-public-assets-bucket | 创建可复用资源桶并验证选定公开图片 | verified | 2026-11-03 | [操作](operations/provision-public-assets-bucket.md) |
-| publish-versioned-assets | 发布内容寻址资源并核验重复复用 | verified | 2026-11-04 | [操作](operations/publish-versioned-assets.md) |
+| publish-versioned-assets | 发布内容寻址资源并核验重复复用，含压缩响应下的 HEAD 核对 | verified | 2026-12-15 | [操作](operations/publish-versioned-assets.md) |
+| stage-model-reference | 私有首帧短时交给生成任务并清理 | verified | 2026-12-01 | [操作](operations/stage-model-reference.md) |
 
 ## 已知坑
 

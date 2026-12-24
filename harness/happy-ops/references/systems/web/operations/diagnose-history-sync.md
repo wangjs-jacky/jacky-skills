@@ -2,10 +2,10 @@
 
 - system: web
 - operation: diagnose-history-sync
-- status: historical
-- last_verified: none
+- status: verified
+- last_verified: 2026-12-16
 - risk: low
-- scope: 历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。
+- scope: 仅验证工作台全局对话的历史范围与切换。未重验通用分页和重连。
 
 ## 目标
 
@@ -25,6 +25,8 @@
 2. 区分 durable local history、增量 reconciliation 与全量会话请求；检查重连是否放大同步。
 3. 对照相关输入事件和真实窗口边界复现，不把 UI 历史不可用解释为原线程消失。
 
+4. 全局历史为空时先比对显式绑定、工作台选中的项目或子目标、历史读取范围。项目根与子目标分别请求；进入时和点回时比对原会话标识。
+
 ## 成功标准
 
 目标分页方向、窗口和重连请求符合当前契约，失败提示与实际链路一致。
@@ -35,6 +37,8 @@
 
 ## 验证证据
 
-历史经验整理；执行前按当前源码与运行态复核，未在迁移中重新执行。 状态和日期只覆盖上面的 scope。来源、原记录状态及未覆盖项见[私有证据](../../../../local/systems/web/operations/diagnose-history-sync.md)。last_verified 为 none；原记录中的成功日期只作为历史证据，不自动提升整条操作状态。
+2026-12-16 主入口已核对正式版本、原项目关联与子目标切换，左侧点回原会话后选中态、编号与中间标题一致。未核对用户原窗口、子目标历史完整数量或手机。见[本机操作证据](../../../../local/systems/web/operations/diagnose-history-sync.md)。
+
+仅验证工作台全局对话的历史范围与切换。未重验通用分页和重连。 状态和日期只覆盖上面的 scope。来源、原记录状态及未覆盖项见[私有证据](../../../../local/systems/web/operations/diagnose-history-sync.md)。原记录中的成功日期只作为历史证据，不自动提升整条操作状态。
 
 执行后按[维护协议](../../../knowledge-maintenance.md)更新本操作及系统索引；未成功不刷新 last_verified。

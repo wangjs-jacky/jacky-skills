@@ -1,10 +1,24 @@
 #!/usr/bin/env node
 
+import { realpathSync } from 'node:fs';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+function safeRealpath(target) {
+    try {
+        return realpathSync(target);
+    } catch {
+        return resolve(target);
+    }
+}
+
+function isDirectExecution() {
+    if (!process.argv[1]) return false;
+    return safeRealpath(process.argv[1]) === safeRealpath(fileURLToPath(import.meta.url));
+}
+
+const SCRIPT_DIR = dirname(safeRealpath(fileURLToPath(import.meta.url)));
 const DEFAULT_ROOT = resolve(SCRIPT_DIR, '..');
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_RISKS = new Set(['low', 'medium', 'high']);
@@ -15,12 +29,14 @@ const PLACEHOLDER_PATTERNS = [
     [/\bTBD\b/i, 'TBD'],
     [/\bPLACEHOLDER\b/i, 'PLACEHOLDER'],
     [/\bREQUIRED\b/i, 'REQUIRED'],
-    [/必填/u, '必填'],
+    // 区分脚手架未填标记与表单的“必填校验／必填字段”说明。
+    [/^\s*(?:[-*]\s+|\d+[.)]\s+)?必填(?:[:：]|\s*[。.！!]?\s*$)|(?:仍为|仍是)\s*必填/um, '必填'],
 ];
 const SENSITIVE_PATTERNS = [
     [/\bAuthorization\b/i, 'Authorization'],
     [/\bBearer\b/i, 'Bearer'],
-    [/\bCookie\b/i, 'Cookie'],
+    // 认证请求头／配置赋值含实际内容时拒绝，普通隐私约束可提及字段名。
+    [/\bCookie\b(?:["'`]?\s*[:=：]\s*|\s+(?=[\w-]+=))\S+/i, 'Cookie'],
     [/密码/u, '密码'],
     [/\bToken\b/i, 'Token'],
     [/\bAPI[\s_-]?Key\b/i, 'API Key'],
@@ -196,7 +212,7 @@ async function validateRelativeLinks(root, files, issues) {
 
 async function getDirectories(path) {
     try {
-        return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+        return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory() && entry.name !== 'local').map((entry) => entry.name).sort();
     } catch (error) {
         if (error?.code === 'ENOENT') return [];
         throw error;
@@ -205,7 +221,7 @@ async function getDirectories(path) {
 
 async function getMarkdownFiles(path) {
     try {
-        return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isFile() && entry.name.endsWith('.md')).map((entry) => entry.name).sort();
+        return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'index.md').map((entry) => entry.name).sort();
     } catch (error) {
         if (error?.code === 'ENOENT') return [];
         throw error;
@@ -270,7 +286,7 @@ function parseArgs(argv) {
 
 export { isValidDate, parseFrontmatter, validateKnowledge };
 
-if (resolve(process.argv[1] || '') === fileURLToPath(import.meta.url)) {
+if (isDirectExecution()) {
     try {
         const result = await validateKnowledge(parseArgs(process.argv.slice(2)));
         if (result.issues.length > 0) {

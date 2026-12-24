@@ -3,7 +3,7 @@ site: hotrepo
 operation: search-and-read-repo
 title: 站内搜索项目并读取单仓库深度解读与同类竞品
 risk: low
-last_verified: 2026-12-07
+last_verified: 2026-12-16
 ---
 
 # 站内搜索项目并读取单仓库深度解读与同类竞品
@@ -61,3 +61,5 @@ last_verified: 2026-12-07
 ## 验证证据
 
 - 2026-12-07：Ego 实际验证 `https://hotrepo.ai/zh` 点击 `button.search-trigger` 打开 `dialog.search-dialog`，搜索 `"claude"` 读回 35 条仓库及关联技能包链接、搜索 `"/ppt"` 读回 20 条技能链接；并对比验证 `https://hotrepo.ai/zh/VoltAgent/awesome-design-md` 与 `https://hotrepo.ai/zh/stablyai/orca` 两类单仓库详情页，确认 `div.prose` 两种章节变体、`section.hn`、`section.similar-wide` / `section.similar-narrow` 双副本去重规律、`section.related a.related-item`、`a[href^="/zh/topics/"]` 细分赛道直链及精确 GitHub 原文链接。
+- 2026-12-08：通过顶部全局弹窗搜索 Gemini，读回相关项目链接；随后在 CLIProxyAPI 详情页核对仓库标题、分节解读与点评、GitHub 原仓库链接、直接相关推荐及模型网关方向项目。该证据仅覆盖公开项目发现与页面读取，不代表模型调用、地区资格或代理出口实测。
+- 2026-12-16，搜索 kling 时两个结果均由标签命中，仓库名和链接中均无该词。等待条件用弹窗内出现结果链接，再核对标签文本。读回 Open-Higgsfield 的项目名、原仓链接、接入限制、点评与同类项目。具体支持版本需另查源码。
