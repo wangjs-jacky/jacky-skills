@@ -1,0 +1,3 @@
+interface:
+  display_name: "Video Frame Analysis"
+  short_description: "Index and compare video frames and motion"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android OPS"
+  short_description: "所有 Android 开发必读的通用与专用经验库，包含图标、发布、OTA与持续沉淀"
+  default_prompt: "使用 $android-ops 先读通用基线及当前项目经验，主动补齐图标和更新方案，完成后沉淀问题、修复与验证。"

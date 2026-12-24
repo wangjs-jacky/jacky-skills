@@ -1,0 +1,4 @@
+interface:
+  display_name: "声音素材 OPS"
+  short_description: "统一维护合成音色、作品角色绑定与参考音频，支持检索复用、版本变更及备份核验"
+  default_prompt: "使用 $voice-material-ops 管理声音素材，先检索已有音色和作品角色绑定，再处理新增、复用或版本调整。"
