@@ -1,7 +1,7 @@
 {
   "name": "image-effects",
-  "version": "1.0.0",
-  "description": "可版本化图像效果、参考图生成与静态画廊",
+  "version": "2.0.0",
+  "description": "统一生图、画风经验沉淀与私有资产管理",
   "author": {
     "name": "Jacky Wang",
     "email": "wangjs.jacky@gmail.com",
@@ -18,6 +18,6 @@
     "skills"
   ],
   "skills": [
-    "./skills/image-effects/"
+    "./skills/image-ops/"
   ]
 }

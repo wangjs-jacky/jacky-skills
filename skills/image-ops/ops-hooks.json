@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "ops": "image-ops",
+  "mode": "observe",
+  "watchTools": ["image_gen*", "mcp__*imagegen*", "mcp__*generate_image*", "mcp__*images_generate*"],
+  "requireRead": "SKILL.md",
+  "experiencePaths": ["references/", "local/"],
+  "preHint": "即将生成或编辑图片；先读取 image-ops，按当前目标选择方法并复核素材归档要求。",
+  "stopHint": "本轮有生图/改图信号，请核对 Image OPS 的经验和交付图归档；归档到外部素材库可能不会出现在这些文件写入信号中。"
+}

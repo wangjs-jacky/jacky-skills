@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image OPS"
+  short_description: "Discover image effects and generate reusable images"
+  default_prompt: "Use $image-ops to find an illustration effect and generate an image for my idea."
