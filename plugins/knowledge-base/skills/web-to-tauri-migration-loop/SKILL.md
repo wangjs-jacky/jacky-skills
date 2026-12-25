@@ -1,6 +1,7 @@
 ---
 name: web-to-tauri-migration-loop
 description: "Drive Web-first to Tauri v2 migration with contract-first architecture, dual transport adapters, fail-fast runtime checks, and loop-based quality gates. Use when user mentions Tauri migration, dev:tauri crash, ECONNREFUSED, invoke/HTTP fallback, TDD strategy, e2e setup, or ralph loop workflows."
+disable-model-invocation: true
 ---
 
 <role>

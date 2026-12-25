@@ -1,6 +1,6 @@
 ---
 name: experiment-selection-ops
-description: "Use when a technical choice needs a comparative experiment, including visual designs, animations, functions or libraries; when the decision report lacks traceable evidence; or when articles, videos and cases should inform such experiments. 适用于技术选型、对比实验与方法积累，不用于只查API或只制作单一成品。"
+description: "技术选型与对比实验经验库（视觉/动效/库/方案），用于设计可溯源对照实验并沉淀方法；单纯查 API 或做单一成品不触发。"
 ---
 
 # 选型实验 OPS

@@ -1,6 +1,7 @@
 ---
 name: parallel-translation
 description: "智能翻译调度器：自动判断单文件/多文件，使用 haiku 模型低成本翻译。触发词：翻译、translate、多文件翻译、仓库翻译、中文翻译"
+disable-model-invocation: true
 ---
 
 <role>

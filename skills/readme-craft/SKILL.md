@@ -1,6 +1,6 @@
 ---
 name: readme-craft
-description: "围绕真实项目打造吸睛、少字、有证据感与个人辨识度的 GitHub README：包含项目侦察、作者核心动机对齐、项目原生 Hero 与真实素材混合视觉大图（Hybrid PNG/WebP）、操作类实机 MP4 原生嵌入、结构化精炼文案、预览验收及个人审美档案沉淀。适用于「优化 README」「美化仓库首页」「重写 README」「给 GitHub 仓库做首屏图/分层图/演示视频」「把项目价值讲清楚」；不用于纯技术 API 参考文档或无视觉展示诉求的内部脚手架说明。"
+description: "优化或重写 GitHub README：提炼项目价值、制作首屏图/架构图/演示视频并精炼文案；不用于纯 API 文档或内部脚手架说明。"
 ---
 
 # readme-craft

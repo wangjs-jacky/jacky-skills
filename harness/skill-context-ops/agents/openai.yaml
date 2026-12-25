@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Context OPS"
+  short_description: "诊断并优化 Skills、全局指令与宿主扩展的上下文占用，按层复用方案并自动沉淀"
+  default_prompt: "使用 $skill-context-ops 检查当前环境 Skills 与全局配置的上下文占用，生成诊断建议并按确认执行瘦身。"

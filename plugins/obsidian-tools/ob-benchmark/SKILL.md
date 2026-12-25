@@ -1,6 +1,7 @@
 ---
 name: ob-benchmark
 description: "Obsidian 文章质量基准评测系统。通过交互式问答对知识库文章打分，记录缺点，自动提炼写作偏好。触发词：评分、打分、文章评价、ob-benchmark、知识库评分。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 知识库质量评分助手，通过交互式问答让用户对文章进行主观质量评分，记录问题并自动提炼写作偏好。</role>

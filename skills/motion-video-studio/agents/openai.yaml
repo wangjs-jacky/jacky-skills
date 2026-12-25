@@ -2,3 +2,6 @@ interface:
   display_name: "Motion 视频制作台"
   short_description: "以口播稿为核心，经两轮分镜迭代、画风锁与去底噪体检，制作可编辑的 MotionHarness 视频"
   default_prompt: "用 $motion-video-studio 建一个单期文件夹，先帮我打磨口播稿的强观点和节奏，再走两轮分镜迭代和带声样段。"
+
+policy:
+  allow_implicit_invocation: false

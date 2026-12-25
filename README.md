@@ -1,6 +1,6 @@
 # Jacky's Agent Skills
 
-面向 Claude Code、Codex 等 Agent 的 Skills 仓库，包含 18 个 Plugin、30 个独立 Skill 和 19 个长期经验 Ops Skill。清单按当前有效的 SKILL.md 与 Plugin manifest 整理；实验内容单独维护。
+面向 Claude Code、Codex 等 Agent 的 Skills 仓库，包含 18 个 Plugin、31 个独立 Skill 和 20 个长期经验 Ops Skill。清单按当前有效的 SKILL.md 与 Plugin manifest 整理；实验内容单独维护。
 
 ## 安装
 
@@ -74,9 +74,10 @@ j-skills install release-ops -g --env claude-code,codex
 | [happy-visual-workflow](./skills/happy-visual-workflow) | [material-to-podcast](./skills/material-to-podcast) | [media-consensus-research](./skills/media-consensus-research) |
 | [mobile-app-interaction-reviewer](./skills/mobile-app-interaction-reviewer) | [motion-video-studio](./skills/motion-video-studio) | [pc-web-interaction-reviewer](./skills/pc-web-interaction-reviewer) |
 | [photo-to-styled-motion](./skills/photo-to-styled-motion) | [readme-craft](./skills/readme-craft) | [reframe](./skills/reframe) |
-| [show-me](./skills/show-me) | [skill-usage-audit](./skills/skill-usage-audit) | [static-publish](./skills/static-publish) |
-| [story-ui](./skills/story-ui) | [teach-me](./skills/teach-me) | [topic-debate](./skills/topic-debate) |
-| [video-frame-analysis](./skills/video-frame-analysis) | [video-to-cards](./skills/video-to-cards) | [web-e2e](./skills/web-e2e) |
+| [show-me](./skills/show-me) | [skill-index](./skills/skill-index) | [skill-usage-audit](./skills/skill-usage-audit) |
+| [static-publish](./skills/static-publish) | [story-ui](./skills/story-ui) | [teach-me](./skills/teach-me) |
+| [topic-debate](./skills/topic-debate) | [video-frame-analysis](./skills/video-frame-analysis) | [video-to-cards](./skills/video-to-cards) |
+| [web-e2e](./skills/web-e2e) | | |
 
 [image-ops](./skills/image-ops) 也是独立 Skill。Claude Code 的 image-effects 插件通过软链接加载同一份源码。
 
@@ -91,8 +92,8 @@ harness/ 中的 Skill 按目标组织运行、排障、验证及经验写回。�
 | [ego-ops](./harness/ego-ops) | [experiment-selection-ops](./harness/experiment-selection-ops) | [goal-first-ops](./harness/goal-first-ops) |
 | [happy-ops](./harness/happy-ops) | [knowhow-ops](./harness/knowhow-ops) | [model-ops](./harness/model-ops) |
 | [motion-ops](./harness/motion-ops) | [release-ops](./harness/release-ops) | [remote-web-ops](./harness/remote-web-ops) |
-| [thinking-ops](./harness/thinking-ops) | [voice-material-ops](./harness/voice-material-ops) | [web-knowledge-ops](./harness/web-knowledge-ops) |
-| [web-search-ops](./harness/web-search-ops) | | |
+| [skill-context-ops](./harness/skill-context-ops) | [thinking-ops](./harness/thinking-ops) | [voice-material-ops](./harness/voice-material-ops) |
+| [web-knowledge-ops](./harness/web-knowledge-ops) | [web-search-ops](./harness/web-search-ops) | |
 
 可分享协议保存在 SKILL.md 与 references/；机器路径、私有上下文和运行证据保存在被 Git 忽略的本机记录。goal-first-ops 的项目目标按 projects/<project>/features/<feature>/ 集中保存，不进入 Git。安装不会自动授权修改全局 AGENTS 规则。
 

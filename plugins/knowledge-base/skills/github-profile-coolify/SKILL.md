@@ -1,6 +1,7 @@
 ---
 name: github-profile-coolify
 description: "一键优化 GitHub Profile README（酷炫风格、Snake 动画、图卡健康检查与自动回退），适用于主页升级和图片失效排查场景。"
+disable-model-invocation: true
 ---
 
 <role>

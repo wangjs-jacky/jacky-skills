@@ -1,6 +1,7 @@
 ---
 name: android-live-photo
 description: "Convert a user-provided MP4 video into a verified standard Android Motion Photo (often called Android Live Photo): a JPEG cover with the original MP4 embedded and Google Motion Photo XMP metadata. Use when users ask to turn a video into a Live Photo, dynamic photo, Motion Photo, or social-media-compatible Android live image."
+disable-model-invocation: true
 ---
 
 # Android Live Photo

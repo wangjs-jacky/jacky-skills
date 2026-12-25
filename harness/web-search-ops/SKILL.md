@@ -1,8 +1,6 @@
 ---
 name: web-search-ops
-description: >-
-  搜索、看热点、发现站内内容、开源工具/GitHub 项目调研与同类替代品对比、找 Agent Skills 与读取公开资料的选路和经验入口：按站点与目标复用官方 API、Feed
-  和 Ego OPS 的搜索、热榜、赛道、详情点评、同类推荐、作者、正文、评论等操作。成熟赛道开源选型、同类图谱与 Agent Skills 优先 HotRepo（经 Ego OPS），新近热点长尾仓与一手源码事实优先原生 gh，通用搜索优先 Tavily，浏览器只走 Ego。
+description: "搜索、热榜、开源/GitHub 调研、同类对比与找 Agent Skills 路由：开源选型优先 HotRepo（经 Ego OPS）+ gh，通用搜索用 Tavily，网页操作只走 Ego。"
 ---
 
 # Web Search OPS

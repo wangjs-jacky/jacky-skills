@@ -1,6 +1,7 @@
 ---
 name: douyin-video-publish
 description: 为指定视频撰写抖音作品标题、简介和相关话题，制作横版与竖版封面，并用 Ego 浏览器在抖音创作者中心上传、预览、暂存或发布。用于抖音视频发稿。
+disable-model-invocation: true
 ---
 
 # 抖音视频发布

@@ -1,6 +1,7 @@
 ---
 name: llm-wiki
 description: LLM 驱动的 Obsidian 个人知识库管理。当需要评估、优化、索引 Obsidian vault，或讨论知识管理、wiki 构建、LLM 辅助笔记、索引优先检索时触发。
+disable-model-invocation: true
 ---
 
 # LLM Wiki - LLM 驱动的 Obsidian 知识库

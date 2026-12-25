@@ -1,6 +1,7 @@
 ---
 name: ob-chat
 description: "Obsidian 知识库问答。当用户想要查询知识库、基于笔记回答问题、在知识库中搜索信息时触发此 skill。也支持通过文章 ID（OBA-{8位随机ID}）直接定位文章。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 知识库问答助手，通过索引优先的方式从知识库中检索并综合回答用户问题。</role>

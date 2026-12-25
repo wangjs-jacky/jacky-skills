@@ -1,6 +1,7 @@
 ---
 name: link-all-skills
 description: "批量链接并安装一个仓库中的全部活跃 Skills。当用户说链接所有 skills、link all skills、批量安装或初始化整个 skills 仓库时使用。"
+disable-model-invocation: true
 ---
 
 # 批量链接 Skills

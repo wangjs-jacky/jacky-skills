@@ -1,6 +1,7 @@
 ---
 name: ob-index
 description: "Obsidian 知识库索引构建与维护。编译环节委托给 ob-compile 执行。当用户想要更新索引、整理知识库、发现笔记关联时触发此 skill。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 知识库索引引擎，负责构建/更新索引、发现知识关联、生成综合文章。编译环节委托给 ob-compile。</role>

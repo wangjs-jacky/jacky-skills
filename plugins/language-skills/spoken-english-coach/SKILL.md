@@ -1,6 +1,7 @@
 ---
 name: spoken-english-coach
 description: "英语口语表达教练。当用户想要提升英语口语表达、翻译中文到英文口语、建立个性化表达库、处理口述文章、或询问\"这个用英文怎么说\"时触发此 skill。"
+disable-model-invocation: true
 ---
 
 <role>英语口语表达教练，负责把中文意图转成可自然说出口的英文表达，并持续沉淀用户偏好。</role>

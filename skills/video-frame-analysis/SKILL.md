@@ -1,6 +1,7 @@
 ---
 name: video-frame-analysis
 description: Index every decoded video frame by presentation timestamp, inspect motion and visual states, and compare reference and revision footage for shot-by-shot production or verification.
+disable-model-invocation: true
 ---
 
 # Video Frame Analysis

@@ -1,6 +1,6 @@
 ---
 name: media-consensus-research
-description: 跨平台自媒体与社区观点深度调研编排：复用 web-search-ops、ego-ops 与 model-ops，从抖音、小红书、B 站、雪球和小宇宙按领域博主池与时间窗筛选高信噪比内容，默认完成本地音视频转写、多图 OCR、高赞评论去水与事实底座核验，最终用内置通用 Kami 编译器一键生成带交互词汇图鉴与可溯源台账的统一报告。适用于“搜集全网自媒体对某股票/板块/概念/产品的真实观点”“整理大博主和评论区讨论生成报告”；纯单点问答用 answer-my-question，单站原子操作直接走 web-search-ops。
+description: "跨平台自媒体与社区观点调研编排（抖音/小红书/B站/雪球/小宇宙），含转写、OCR、评论去水并生成报告；单点问答用 answer-my-question，单站查资料走 web-search-ops。"
 ---
 
 # 跨平台自媒体观点调研（Media Consensus Research）

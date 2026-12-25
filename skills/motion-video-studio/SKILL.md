@@ -1,6 +1,7 @@
 ---
 name: motion-video-studio
 description: 以口播稿为核心，按单期 Markdown 文件夹协作制作漫画与动效讲解视频：经口播定稿、分镜两轮迭代和带声样段三次人工确认，内建漫画画风锁与声音去底噪客观体检，交付可编辑 MotionHarness Pro 工程和 MP4。也支持按需拆解外部参考片并写入跨期画布。
+disable-model-invocation: true
 ---
 
 # Motion 视频制作台

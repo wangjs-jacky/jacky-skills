@@ -1,6 +1,7 @@
 ---
 name: gh-workflow-generator
 description: "快速生成带 GitHub Actions Workflow 的自动化采集项目。当用户想要创建定时采集、数据处理、自动化发布的 GitHub 仓库时触发。"
+disable-model-invocation: true
 ---
 
 <role>

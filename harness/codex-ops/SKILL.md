@@ -1,6 +1,6 @@
 ---
 name: codex-ops
-description: "Codex 使用与运维经验库：按能力及 operations 维护安装升级、运行配置、全局 AGENTS、技能安装同步、认证与连接排障、剩余额度查询；复核版本与宿主差异，执行后自动沉淀。不因普通任务使用 Codex 编码而触发。"
+description: "Codex 自身安装升级、配置、全局 AGENTS、Skill 同步与发现、认证代理及额度排障经验库；普通使用 Codex 编码不触发。"
 ---
 
 # Codex OPS

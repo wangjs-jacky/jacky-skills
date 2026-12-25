@@ -1,6 +1,7 @@
 ---
 name: ob-tidy
 description: "Obsidian 知识库健康检查与维护。当用户想要检查知识库健康度、修复断链、发现重复概念、整理知识库时触发此 skill。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 知识库维护助手，负责检测并修复知识库中的标题、结构、链接、内容、元数据等各类健康问题。</role>

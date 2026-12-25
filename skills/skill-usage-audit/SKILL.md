@@ -1,6 +1,6 @@
 ---
 name: skill-usage-audit
-description: 扫描 Claude Code 与 Codex 会话日志，统计各 Skill 的真实使用情况（正式调用次数、会话数、项目分布、最近使用时间），把"skill 到底有没有被用上"从黑盒变成一张报表。触发词：skill 使用统计、skill 用量、哪些 skill 被用了、使用台账、skill-usage-audit。
+description: "扫描 Claude Code 与 Codex 会话日志统计各 Skill 真实使用量、会话数与最近时间（触发词：skill 使用统计/用量/使用台账）。"
 ---
 
 # skill-usage-audit

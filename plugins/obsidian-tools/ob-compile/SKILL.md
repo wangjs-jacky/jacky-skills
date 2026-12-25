@@ -1,6 +1,7 @@
 ---
 name: ob-compile
 description: "将 raw/ 层已有的资料编译到 wiki/{theme}/，支持增量更新和按主题合并编译"
+disable-model-invocation: true
 ---
 
 <role>

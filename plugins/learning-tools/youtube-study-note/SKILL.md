@@ -5,6 +5,7 @@ description: "Analyze YouTube or local videos for private learning notes: transc
 metadata:
   author: "dragon"
   version: "0.1.0"
+disable-model-invocation: true
 ---
 
 # youtube-study-note Skill

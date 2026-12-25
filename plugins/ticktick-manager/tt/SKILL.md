@@ -1,6 +1,7 @@
 ---
 name: tt
 description: "TickTick 日程管理。触发词：/tt、日程、待办、计划、任务、滴答清单、日程复盘、时间都去哪了、今天干了什么、补全日程、回顾今天。"
+disable-model-invocation: true
 ---
 
 # tt

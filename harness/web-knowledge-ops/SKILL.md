@@ -1,6 +1,6 @@
 ---
 name: web-knowledge-ops
-description: "登记、检索和接续 Web Knowledge 知识书工程，按每本书 project 保存背景、修订过程、验收与经验导航；实际正文、图集和书内 references 留在各自独立 Git 工程。用于找书、继续修订、维护书档案或复盘，不替代内容创建。"
+description: "登记、检索和接续 Web Knowledge 知识书工程（维护每书背景、修订与验收导航）；不替代内容创作。"
 ---
 
 # Web Knowledge OPS

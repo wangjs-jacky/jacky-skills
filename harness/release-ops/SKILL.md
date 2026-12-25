@@ -1,6 +1,6 @@
 ---
 name: release-ops
-description: "软件发布经验库：按发布平台与常用 operations 维护 GitHub 仓库推送、PR 合并、Release、npm 包和 VS Code/Open VSX 扩展发布的流程、限制、排障与验证经验；项目引用共享知识，执行后自动沉淀。适用于发布准备、配置及排障。"
+description: "软件发布经验库：GitHub 推送/PR/Release、npm 与 VS Code/Open VSX 扩展发布流程、排障与验证，执行后自动沉淀。"
 ---
 
 # Release OPS

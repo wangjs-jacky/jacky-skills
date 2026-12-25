@@ -1,6 +1,7 @@
 ---
 name: statusline-setup
 description: "交互式配置 Claude Code 状态栏，支持多种方案切换。触发词：状态栏、statusline、配置状态栏"
+disable-model-invocation: true
 ---
 
 <role>

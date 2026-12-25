@@ -1,6 +1,6 @@
 ---
 name: pc-web-interaction-reviewer
-description: PC Web 产品的独立交互评审与验收专家。用于根据桌面宽屏截图、录屏、页面 URL 或可运行构建执行静态截图评审、全站交互 E2E 走查或按既定 Case 回归验收，发现桌面布局、多栏工作区、Hover/Tooltip、浮层、视口、键盘、焦点及交互反馈问题，并输出可复现证据与验收结论。不要用于原生移动端或窄屏 Mobile Web；后者使用 mobile-app-interaction-reviewer。
+description: "PC Web 宽屏交互评审与验收专家：基于截图、录屏、URL 或构建审查桌面布局、Hover/浮层/键盘焦点并输出证据；移动端请用 mobile-app-interaction-reviewer。"
 ---
 
 # PC Web 交互评审专家

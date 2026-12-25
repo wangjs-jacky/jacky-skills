@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: 通过简洁的 Markdown 表格、Mermaid 图或自包含 HTML，以可视化方式解释比较、映射、流程、结构、数据关系、交互和 UI。用于用户说“展示给我看”“画出来”“可视化一下”，调用 $show-me，指定 markdown table、mermaid 或 html，或需要把最近对话中的复杂关系直观呈现时。
+description: "用 Markdown 表格、Mermaid 图或自包含 HTML 可视化解释比较、流程、结构与 UI（触发词：展示给我看/画出来/可视化/$show-me）。"
 ---
 
 帮助用户直观理解当前主题。跳过前言，保持说明简短，并选择能讲清关键点的最小视图。

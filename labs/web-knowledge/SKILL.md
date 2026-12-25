@@ -1,6 +1,6 @@
 ---
 name: web-knowledge
-description: "创建、修订和验收独立 Git 管理的离线 HTML 知识书，按每书目标设计内容、页面、风格和图集，并从批注反馈中持续沉淀。用于 Web Knowledge 知识书工作流；普通问答、单篇文章润色和无关网页开发不默认进入此流程。"
+description: "创建、修订和验收独立 Git 管理的离线 HTML 知识书（内容、页面、风格与图集）；普通问答、单文润色和无关网页不触发。"
 ---
 
 # Web Knowledge

@@ -1,6 +1,7 @@
 ---
 name: photo-to-styled-motion
 description: "Turn a user portrait or photo into an identity-preserving styled motion clip. When the user has not chosen a look, show the bundled numbered preset gallery first, then generate only the selected style from the user's photo; generate a custom nine-style comparison only when explicitly requested. Verify the MiniMax H3 MP4 and create an Android Motion Photo. Use for selfies, portraits, anime, manga, cinematic, graphic-novel, abstract, Live Photo, or motion-photo transformations."
+disable-model-invocation: true
 ---
 
 # Photo To Styled Motion

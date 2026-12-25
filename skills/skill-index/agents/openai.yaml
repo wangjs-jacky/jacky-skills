@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Index"
+  short_description: "查找已设为手动触发或封存的冷门 Skill 并按需加载"
+  default_prompt: "使用 -index 查找我本机已设为手动或封存的相关 Skill 并按需读取执行。"

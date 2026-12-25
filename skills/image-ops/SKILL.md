@@ -1,6 +1,6 @@
 ---
 name: image-ops
-description: 统一生图、画风经验沉淀与私有资产管理：按“画风 → operations”组织可复用视觉规则，云端模型与渠道委托 model-ops，成图按画风的 archive_assets 策略落入私有库并由独立 paws-gallery 进行可视化精选、改标签、删除与资产包编排。适用于生图、改图、按用途找画风、沉淀画风和复用历史素材；整页或幻灯片制作归对应创作 Skill。
+description: "生图、改图、画风经验与私有素材库管理（按画风→operations 复用，云端模型委托 model-ops，成图归档至 paws-gallery）；整页或幻灯片归对应创作 Skill。"
 ---
 
 # Image OPS

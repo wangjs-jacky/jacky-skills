@@ -1,6 +1,7 @@
 ---
 name: video-to-cards
 description: "选取视频中同一观点的字幕和对应画面，将原字幕叠加到画面并拼成长图。用于视频字幕截图、观点字幕拼图、口播或教学视频转图文；不改写成摘要或知识卡片。"
+disable-model-invocation: true
 ---
 
 # 视频字幕拼图

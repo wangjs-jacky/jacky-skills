@@ -1,6 +1,7 @@
 ---
 name: material-to-podcast
 description: "将一批文字、文档或链接资料制作成可播放的单人或双人播客，完成资料整理、节目策划、写稿审稿、固定音色配音和音频交付。适用于资料转播客、AI双人对谈和单人讲解；单纯原文朗读沿用原请求，不强制改成对话。"
+disable-model-invocation: true
 ---
 
 # 资料转播客

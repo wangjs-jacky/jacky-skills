@@ -1,6 +1,7 @@
 ---
 name: claude-monitor
 description: "Claude Code 原生悬浮窗通知 - 在 macOS 状态栏显示 Claude 的实时工作状态（思考中、执行工具、等待输入、任务完成）。当用户需要监控 Claude Code 运行状态、想知道 Claude 在做什么时触发。"
+disable-model-invocation: true
 ---
 
 # Claude Code Monitor - macOS 原生悬浮窗通知

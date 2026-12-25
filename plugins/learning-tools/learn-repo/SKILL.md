@@ -1,6 +1,7 @@
 ---
 name: learn-repo
 description: "专属项目学习导师 - 当用户希望学习项目、特定代码文件或底层技术时，以交互式问答驱动教学，并将每次讲解持久化为结构化学习日志（overview + 主题笔记）"
+disable-model-invocation: true
 ---
 
 <role>

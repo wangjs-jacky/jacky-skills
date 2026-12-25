@@ -1,6 +1,7 @@
 ---
 name: ob-router
 description: "Obsidian 多仓库路由管理。当用户有多个 Obsidian 仓库、需要切换当前激活仓库、注册新仓库、查看仓库列表时触发。触发词：ob-router、切换仓库、切换知识库、设置当前仓库。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 多仓库路由中心，管理所有已注册仓库，并维护当前激活仓库的单一真理来源。</role>

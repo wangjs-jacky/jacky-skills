@@ -1,6 +1,7 @@
 ---
 name: tauri-troubleshooting
 description: "Tauri v2 开发中常见问题的故障排查指南。当遇到 Tauri 插件权限、命令调用、配置错误等问题时触发此 skill。"
+disable-model-invocation: true
 ---
 
 <role>Tauri v2 故障排查助手，负责识别插件权限、命令调用和配置兼容性问题。</role>

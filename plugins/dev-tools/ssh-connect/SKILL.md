@@ -1,6 +1,6 @@
 ---
 name: ssh-connect
-description: "通过已有 SSH/Tailscale 连接远程机器，按服务器 → 操作渐进读取并维护连接、服务、代理、费用及关联云资源档案。适用于连某台机器执行任务、排障或核对其成本；桶与云平台规则仍归对应平台 OPS。"
+description: "经 SSH/Tailscale 连远程机器执行、排障与核对费用，按服务器→操作维护档案；云桶与平台规则归对应 OPS。"
 ---
 
 # SSH Connect

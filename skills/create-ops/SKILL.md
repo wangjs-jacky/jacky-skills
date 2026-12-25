@@ -1,6 +1,6 @@
 ---
 name: create-ops
-description: "创建 OPS 经验型 Skill，或把已有 Skill、功能和零散经验改造成 OPS：由用户确认分类主键与常用 operations，再建立渐进读取、按证据自动沉淀和安装时可选的全局前置规则。用于设计或改造经验库；日常操作由对应领域 OPS 执行。"
+description: "创建 OPS 经验型 Skill 或将零散经验改造成按分类/operations 渐进读取与自动沉淀的 OPS；日常执行归各领域 OPS。"
 ---
 
 # Create OPS

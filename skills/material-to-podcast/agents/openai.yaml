@@ -2,3 +2,6 @@ interface:
   display_name: "资料转播客"
   short_description: "把原始资料整理成单人或双人播客，完成写稿、配音与可播放音频交付"
   default_prompt: "使用 $material-to-podcast 将我提供的资料制作成可播放的单人或双人播客。"
+
+policy:
+  allow_implicit_invocation: false

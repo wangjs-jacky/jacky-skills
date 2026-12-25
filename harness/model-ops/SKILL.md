@@ -1,6 +1,6 @@
 ---
 name: model-ops
-description: 模型与推理服务的部署、检查、调用、升级及排障经验库。按模型家族渐进读取，覆盖 Whisper、Qwen3-TTS、BreezeTTS2，以及已登记的 Suno 音乐、云端视频、Tripo3D／TRELLIS 三维与 Midjourney／Seedream／Nano Banana 云端图像生成 API；声音素材沿用 Voice Material OPS，画风与图片资产沿用 Image OPS。
+description: "本地模型与云端生成 API 经验库（Whisper、Qwen3-TTS、Suno、视频、3D、生图等部署/调用/排障）；声音素材归 voice-material-ops，画风归 image-ops。"
 ---
 
 # Model OPS

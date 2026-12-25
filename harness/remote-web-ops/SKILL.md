@@ -1,6 +1,6 @@
 ---
 name: remote-web-ops
-description: "Use when deploying or exposing a Web service on a remote host, or diagnosing remote-only loading, proxy, authentication, WebSocket or SSE failures. 适用于远端网页服务部署、访问接入、外网慢和实时连接故障；普通页面开发或单独查询云产品资料不触发。"
+description: "远端主机部署/暴露 Web 服务，或排查远端独有加载慢、代理、鉴权、WS/SSE 故障；普通页面开发或查文档不触发。"
 ---
 
 # 远端 Web 服务部署与优化

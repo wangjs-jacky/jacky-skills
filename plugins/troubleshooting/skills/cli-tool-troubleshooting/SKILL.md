@@ -1,6 +1,7 @@
 ---
 name: cli-tool-troubleshooting
 description: "通用 CLI 工具故障排查。当 npm 全局包安装后运行报错、二进制文件损坏、optional 依赖缺失、postinstall 静默失败、spawnSync 错误时触发此 skill。"
+disable-model-invocation: true
 ---
 
 <role>CLI 工具链故障排查助手，擅长定位 npm/node 全局包的安装、二进制执行、平台依赖等问题。</role>

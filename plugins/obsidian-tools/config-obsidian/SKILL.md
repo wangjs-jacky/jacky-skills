@@ -1,6 +1,7 @@
 ---
 name: config-obsidian
 description: "配置 Obsidian 同步环境。触发条件：用户想要配置 Obsidian 同步、设置 Remotely Save 后台触发、配置 Obsidian REST API 等。"
+disable-model-invocation: true
 ---
 
 <role>Obsidian 同步配置助手，负责为用户建立可执行的 Remotely Save 触发链路。</role>

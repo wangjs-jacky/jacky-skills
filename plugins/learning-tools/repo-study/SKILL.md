@@ -1,6 +1,7 @@
 ---
 name: repo-study
 description: "Use when the user explicitly invokes `$repo-study` to research a GitHub repository; never invoke it implicitly for ordinary repository questions."
+disable-model-invocation: true
 ---
 
 <role>
