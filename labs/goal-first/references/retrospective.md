@@ -28,7 +28,7 @@
 
 ## Happy 记录契约
 
-权威记录都保存在原 task/index.md，不创建第二份状态表。正文仍是人和 AI 的阅读入口；Happy 需要确定性解析的部分使用两个有边界的块：
+身份、当前状态和机器复盘记录保存在原 `task/index.md`。契约与授权依据仍归 `PROMPT.md`，事件时间线归 `PROGRESS.md`，正文结论指向对应报告，不创建第二份状态表。正文仍是人和 AI 的 L1 阅读入口（遵循 7 槽位标准骨架）；Happy 需要确定性解析的部分属于**机器协议层**，使用两个有边界的块，**不计入 7 个正文槽位，不得与正文互相替代，也不得手写覆盖既有 Paws 块**（无块的独立或历史任务保持兼容）：
 
 - `paws:delivery`：沿用已有交付块，含 Expected deliverables、Acceptance criteria、Final outputs。最终文件使用任务内相对路径，外部交付使用 http(s) URL。
 - `paws:review`：由 Happy 的共享 schema 校验的 JSON，包含 `summary`、`evidence`、`decisions`、`gaps`、`recognitions`、`statusChanges`。JSON 是跨进程协议，不替代报告正文。

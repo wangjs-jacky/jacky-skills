@@ -1,26 +1,49 @@
-import { existsSync, mkdirSync, closeSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, closeSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { generateTaskId, scanTasks } from './task-id.mjs';
+import { checkFeature, formatReportText, parseFrontmatter, parseTaskDocument, STANDARD_STATUSES, TASK_DIR_PATTERN, TASK_ID_PATTERN } from './check-task-index.mjs';
 import { randomBytes } from 'node:crypto';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
-const [command, workspace, selector, inputPath] = process.argv.slice(2);
-const statuses = ['pending', 'running', 'review', 'done', 'blocked'];
-const taskName = /^\d{2,}-[^/\\\r\n<>|?#()[\]]+$/u;
+const rawArgs = process.argv.slice(2);
 const read = path => readFileSync(path, 'utf8');
 
-function entries(folder, archived) {
+function parseArgs(args) {
+  const positional = [];
+  const flags = { indexOnly: false, strict: false, format: 'json' };
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--index-only') flags.indexOnly = true;
+    else if (arg === '--strict') flags.strict = true;
+    else if (arg === '--format') {
+      const value = args[++i];
+      if (!value || value.startsWith('--') || !['json', 'text'].includes(value)) {
+        throw new Error('Expected --format json or text');
+      }
+      flags.format = value;
+    } else if (arg.startsWith('--')) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { positional, flags };
+}
+
+function entries(folder, archived, onlyName) {
   if (!existsSync(folder)) return [];
   return readdirSync(folder, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && taskName.test(entry.name))
+    .filter(entry => entry.isDirectory() && (!onlyName || entry.name === onlyName) && TASK_DIR_PATTERN.test(entry.name))
     .map(entry => ({ name: entry.name, path: join(folder, entry.name), archived }))
     .filter(task => existsSync(join(task.path, 'index.md')))
     .map(task => {
       const index = read(join(task.path, 'index.md'));
-      const frontmatter = index.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+      const { fields } = parseFrontmatter(index);
+      const rawId = fields.get('task_id')?.value;
+      const rawStatus = fields.get('status')?.value;
       return {
         ...task,
-        id: frontmatter.match(/^task_id:\s*(GFT-[a-z0-9]{8})\s*$/m)?.[1],
-        status: frontmatter.match(/^status:\s*(\w+)\s*$/m)?.[1],
+        id: rawId && TASK_ID_PATTERN.test(rawId) ? rawId : undefined,
+        status: rawStatus || undefined,
       };
     });
 }
@@ -43,10 +66,84 @@ function link(task, label) {
   return '- [' + label + '](tasks/' + task + '/index.md)';
 }
 
-async function main() {
-  if (!['list', 'get', 'create', 'update', 'delete'].includes(command) || !workspace) {
-    throw new Error('Usage: tasks.mjs list|get|create|update|delete <feature> [task name or GFT ID] [input.json]');
+function buildStandardTaskIndex(id, label, summary) {
+  return [
+    '---',
+    'task_id: ' + id,
+    'status: pending',
+    '---',
+    '',
+    '# ' + label,
+    '',
+    '## 目标与范围',
+    '',
+    '目标摘要：' + summary,
+    '',
+    '## 渐进阅读路由',
+    '',
+    '| 想了解什么 | 阅读入口 |',
+    '| --- | --- |',
+    '| 完整任务说明、范围、依赖与执行依据 | [PROMPT.md](PROMPT.md) |',
+    '',
+  ].join('\n');
+}
+
+// Replace only the requested lines. Do not re-serialize YAML, comments or machine blocks.
+function updateIndex(original, input) {
+  const { fm, paws, prose } = parseTaskDocument(original);
+  if (fm.malformed || fm.duplicateKeys.some(key => key === 'task_id' || key === 'status')) {
+    throw new Error('Task index has malformed or ambiguous frontmatter');
   }
+  if (paws.errors.length) throw new Error(paws.errors[0].message);
+  if (prose.summaryAnchors.length > 1) {
+    throw new Error('目标摘要：存在多处正文锚点（行 ' + prose.summaryAnchors.map(a => a.lineNo).join('、') + '），请先解决冲突。');
+  }
+  const lines = original.split('\n');
+  if (input.status !== undefined) {
+    if (!STANDARD_STATUSES.includes(input.status) || !fm.fields.get('status')?.value) throw new Error('Invalid status');
+    const i = lines.findIndex(line => /^(?:"status"|'status'|status)[ \t]*:/.test(line));
+    if (i < 0 || i >= fm.bodyStartLine - 1) throw new Error('Invalid status field');
+    lines[i] = 'status: ' + input.status + (lines[i].endsWith('\r') ? '\r' : '');
+  }
+  if (input.summary !== undefined) {
+    if (typeof input.summary !== 'string' || !input.summary.trim() || /[\r\n]/.test(input.summary)) {
+      throw new Error('Expected a one-line summary');
+    }
+    const summary = '目标摘要：' + input.summary.trim();
+    const anchor = prose.summaryAnchors[0];
+    if (anchor) {
+      const i = anchor.lineNo - 1;
+      lines[i] = summary + (lines[i].endsWith('\r') ? '\r' : '');
+    } else {
+      const heading = prose.sections.find(s => s.title === '目标与范围') ?? prose.h1;
+      if (!heading) throw new Error('Task index has no heading');
+      const pos = heading.lineNo;
+      const eol = original.match(/\r?\n/)?.[0] ?? '\n';
+      lines[pos - 1] = lines[pos - 1].replace(/\r$/, '') + eol + eol + summary
+        + (lines[pos - 1].endsWith('\r') ? '\r' : '');
+    }
+  }
+  return lines.join('\n');
+}
+
+function isDir(path) {
+  try { return existsSync(path) && statSync(path).isDirectory(); } catch { return false; }
+}
+
+async function main() {
+  const { positional, flags } = parseArgs(rawArgs);
+  const [command, workspace, selector, inputPath] = positional;
+
+  if (!['list', 'get', 'create', 'update', 'delete', 'check'].includes(command) || !workspace) {
+    throw new Error('Usage: tasks.mjs list|get|create|update|delete|check <feature> [task name or GFT ID] [input.json] [--index-only] [--strict] [--format json|text]');
+  }
+  if (flags.indexOnly && command !== 'get') {
+    throw new Error('--index-only is only supported with get');
+  }
+  if ((flags.strict || flags.format !== 'json') && command !== 'check') {
+    throw new Error('--strict and --format are only supported with check');
+  }
+
   const root = realpathSync(workspace);
   const navigation = join(root, 'index.md');
   const active = join(root, 'tasks');
@@ -55,7 +152,24 @@ async function main() {
   const library = basename(dirname(root)) === 'features' && basename(projects) === 'projects'
     ? dirname(projects) : undefined;
   const lock = join(library ?? root, '.task-id.lock');
-  if (!existsSync(navigation) || !existsSync(join(root, 'problem.md'))) throw new Error('Expected a Goal First feature');
+
+  if (command === 'check') {
+    if (positional.length > 3) {
+      throw new Error('Usage: tasks.mjs check <feature> [task name or GFT ID] [--strict] [--format json|text]');
+    }
+    if (!isDir(active) && !isDir(archive) && !existsSync(join(root, 'problem.md'))) {
+      throw new Error('Expected a Goal First feature directory (with tasks/, archive/, or problem.md); for single tasks or library roots use scripts/check-task-index.mjs');
+    }
+    const report = checkFeature(root, { selector, strict: flags.strict });
+    return { __format: flags.format, __invalid: !report.valid, data: report };
+  }
+
+  // A portable workspace has no feature index until the first task is created.
+  const bootstrap = command === 'create' && !existsSync(navigation)
+    && existsSync(join(root, 'templates', 'task-index.template.md')) && isDir(active);
+  if (!flags.indexOnly && ((!bootstrap && !existsSync(navigation)) || !existsSync(join(root, 'problem.md')))) {
+    throw new Error('Expected a Goal First feature');
+  }
   for (const folder of [active, archive]) {
     if (existsSync(folder) && realpathSync(folder) !== folder) throw new Error('Task folders must stay inside the feature');
   }
@@ -63,18 +177,24 @@ async function main() {
   const mutation = !['list', 'get'].includes(command);
   if (mutation) closeSync(openSync(lock, 'wx', 0o600));
   try {
-    const tasks = [...entries(active, false), ...entries(archive, true)];
+    const onlyName = flags.indexOnly && !TASK_ID_PATTERN.test(selector) ? selector : undefined;
+    const tasks = [...entries(active, false, onlyName), ...entries(archive, true, onlyName)];
     if (command === 'list') return tasks;
     if (!selector) throw new Error('Provide a task name or GFT ID');
     const matches = tasks.filter(task => task.name === selector || task.id === selector);
     if (command !== 'create' && matches.length !== 1) throw new Error('Expected exactly one matching task');
     const task = matches[0];
     if (command === 'get') {
-      return { ...task, index: read(join(task.path, 'index.md')), prompt: existsSync(join(task.path, 'PROMPT.md')) ? read(join(task.path, 'PROMPT.md')) : null };
+      const index = read(join(task.path, 'index.md'));
+      if (flags.indexOnly) {
+        return { ...task, index, indexOnly: true };
+      }
+      return { ...task, index, prompt: existsSync(join(task.path, 'PROMPT.md')) ? read(join(task.path, 'PROMPT.md')) : null };
     }
-    const nav = read(navigation);
     if (command === 'create') {
-      if (!taskName.test(selector ?? '') || matches.length) throw new Error('Expected a new NN-中文任务名');
+      if (bootstrap && tasks.length) throw new Error('Existing tasks found without feature index.md; restore navigation before adding tasks');
+      const nav = bootstrap ? '# [目标与范围](problem.md)\n\n## 任务入口\n' : read(navigation);
+      if (!TASK_DIR_PATTERN.test(selector ?? '') || matches.length) throw new Error('Expected a new NN-中文任务名');
       const number = Number(selector.split('-')[0]);
       if (number !== Math.max(0, ...tasks.map(item => Number(item.name.split('-')[0]))) + 1) {
         throw new Error('Use the next task number, including archived tasks');
@@ -94,8 +214,7 @@ async function main() {
       }
       do { id = generateTaskId(); } while (assigned.has(id));
       const target = join(active, selector);
-      const index = ['---', 'status: pending', 'task_id: ' + id, '---', '', '# ' + label, '',
-        '目标摘要：' + input.summary, '', '- [完整任务说明与执行依据](PROMPT.md)', ''].join('\n');
+      const index = buildStandardTaskIndex(id, label, input.summary.trim());
       mkdirSync(active, { recursive: true });
       mkdirSync(target);
       try {
@@ -113,30 +232,18 @@ async function main() {
     if (command === 'update') {
       const input = JSON.parse(read(inputPath));
       const original = read(indexPath);
-      let index = original;
       if (!Object.keys(input).length || Object.keys(input).some(key => !['status', 'summary', 'prompt'].includes(key))) {
         throw new Error('Update supports status, summary and prompt');
       }
-      if (input.status !== undefined) {
-        if (!statuses.includes(input.status) || !task.status) throw new Error('Invalid status');
-        index = index.replace(/^---\r?\n[\s\S]*?\r?\n---/, header =>
-          header.replace(/^status:.*$/m, 'status: ' + input.status));
-      }
-      if (input.summary !== undefined) {
-        if (typeof input.summary !== 'string' || !input.summary.trim() || /[\r\n]/.test(input.summary)) throw new Error('Expected a one-line summary');
-        const summary = '目标摘要：' + input.summary;
-        if (/^目标摘要：/m.test(index)) index = index.replace(/^目标摘要：.*$/m, () => summary);
-        else if (title(index)) index = index.replace(/^# .+$/m, heading => heading + '\n\n' + summary);
-        else throw new Error('Task index has no heading');
-      }
+      const index = updateIndex(original, input);
       if (input.prompt !== undefined && (typeof input.prompt !== 'string' || title(input.prompt) !== title(original) || /<[^>\n]+>/.test(input.prompt))) {
         throw new Error('Expected a complete prompt with the existing task heading');
       }
-      write(indexPath, index);
+      if (index !== original) write(indexPath, index);
       try {
         if (input.prompt !== undefined) write(join(task.path, 'PROMPT.md'), input.prompt);
       } catch (error) {
-        write(indexPath, original);
+        if (index !== original) write(indexPath, original);
         throw error;
       }
       return { ...task, status: input.status ?? task.status };
@@ -196,7 +303,14 @@ function* markdown(folder) {
 }
 
 try {
-  console.log(JSON.stringify(await main(), null, 2));
+  const result = await main();
+  if (result && result.__format) {
+    if (result.__format === 'text') console.log(formatReportText(result.data));
+    else console.log(JSON.stringify(result.data, null, 2));
+    if (result.__invalid) process.exitCode = 1;
+  } else {
+    console.log(JSON.stringify(result, null, 2));
+  }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
